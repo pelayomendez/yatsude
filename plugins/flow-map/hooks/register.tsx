@@ -11,6 +11,7 @@ const SKIP = new Set(['node_modules', '.git', 'dist', 'build'])
 const VIOLET = '#9B6BDF'
 const AMBER = '#F2A541'
 const TEAL = '#2EC4B6'
+const PINK = '#F273BF'
 
 /** The mascot, block style: a masked ninja octopus, eyes open, blushing, with eight hands. Drawn when the pane has room. */
 const OCTOPUS = [
@@ -107,8 +108,8 @@ export const register: Register = (on, options) => {
       <Box gap={1}>
         {modes}
         <Button key="yatsude-open" label="yatsude" plain onPress={() => void $.ui.open({ id: PANE, title: TITLE, focus: true }).catch(() => undefined)}>
-          <Text backgroundColor={VIOLET} color="#FFF4E0" bold>
-            {' 🐙 yatsude '}
+          <Text color={PINK} bold>
+            {'🐙 yatsude'}
           </Text>
         </Button>
       </Box>
