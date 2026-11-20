@@ -101,12 +101,16 @@ export const register: Register = (on, options) => {
 
   on('ui.render', { component: 'SessionMode' }, async ($, e, next) => {
     if (options.footerButton === false) return next(e)
-    const { Box, Button } = $.ui.resolve(e)
+    const { Box, Button, Text } = $.ui.resolve(e)
     const modes = await next(e)
     return (
       <Box gap={1}>
         {modes}
-        <Button key="yatsude-open" label="yatsude" plain onPress={() => void $.ui.open({ id: PANE, title: TITLE, focus: true }).catch(() => undefined)} />
+        <Button key="yatsude-open" label="yatsude" plain onPress={() => void $.ui.open({ id: PANE, title: TITLE, focus: true }).catch(() => undefined)}>
+          <Text backgroundColor={VIOLET} color="#FFF4E0" bold>
+            {' 🐙 yatsude '}
+          </Text>
+        </Button>
       </Box>
     )
   })
