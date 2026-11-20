@@ -143,7 +143,7 @@ test('the pane lists the flow and its chain, and a click fills the prompt', asyn
     draft = ''
     return { isFilled: true }
   })
-  on('command.register', () => ({ value: { command: 'flow-map' } }))
+  on('command.register', () => ({ value: { command: 'yatsude' } }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
 
@@ -211,7 +211,7 @@ test('the pane marks your own flows, opens edit and new flow in the prompt', asy
     filled.push(e.text)
     return { isFilled: true }
   })
-  on('command.register', () => ({ value: { command: 'flow-map' } }))
+  on('command.register', () => ({ value: { command: 'yatsude' } }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
 
@@ -323,7 +323,7 @@ disable-model-invocation: true
     filled.push(e.text)
     return { isFilled: true }
   })
-  on('command.register', () => ({ value: { command: 'flow-map' } }))
+  on('command.register', () => ({ value: { command: 'yatsude' } }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
 
@@ -338,4 +338,28 @@ disable-model-invocation: true
   await ui.press({ key: 'plugged:tests:skill' })
   expect(filled).toEqual(['Use the coding-skills:test-review skill: '])
   await ui.unmount()
+})
+
+test('the pane waits for /yatsude or the footer button, it does not open on start', async ($, on) => {
+  const opened: string[] = []
+  on('env.get', (_, e) => ({ value: e.name === 'HOME' ? '/home/me' : undefined }))
+  on('clock.now', () => ({ value: 1 }))
+  on('fs.list', () => {
+    throw new Error('ENOENT')
+  })
+  on('fs.exists', () => ({ value: false }))
+  on('command.register', () => ({ value: { command: 'yatsude' } }))
+  on('ui.open', (_, e) => {
+    opened.push(e.id)
+    return { value: { isPlaced: true } }
+  })
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  expect(opened).toEqual([])
+
+  const footer = await $.ui.mount({ plugin: 'flow-map', component: 'SessionMode', props: { modes: [] }, surface: 'terminal' })
+  await footer.press({ key: 'yatsude-open' })
+  await footer.unmount()
+  expect(opened).toEqual(['flow-map'])
 })

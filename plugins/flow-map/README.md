@@ -41,7 +41,7 @@ A click puts the skill at the start of the prompt and keeps anything you had typ
 
 ## Use it
 
-`/flow-map` opens the pane (it also opens on start on a wide terminal). `/flow-map reload` reads the folders again after you add or change a skill.
+`/yatsude`, or the **yatsude** button in the footer under the prompt, opens the pane. `/yatsude reload` reads the folders again after you add or change a skill.
 
 ## Settings
 
@@ -56,6 +56,7 @@ All in `/config`, under flow-map:
 | Order | Names that come first, in order; the rest alphabetically | empty |
 | Unit groups | `Backlog: snapshot-backlog, prune-backlog; Workers: delegate, watch` | empty |
 | Slots file | Where your plugged-in skills are named, one line per slot (`- review: my-review-skill`) | `~/.claude/slots.md` |
-| Open on start | Open the pane when a session starts | on |
+| Open on start | Open the pane when a session starts | off |
+| Footer button | A yatsude button in the footer that opens the pane | on |
 
 Requires Claude Code 2.1.287 or newer (plugin hooks modules).

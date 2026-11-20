@@ -1,6 +1,6 @@
 {
   "name": "flow-map",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "The yatsude panel: your flows as chains with their stops and the skills plugged into their slots, your units with a filter, and buttons to run, edit or start a new flow.",
   "license": "MIT",
   "keywords": [
@@ -62,7 +62,13 @@
     "openOnStart": {
       "type": "boolean",
       "title": "Open on start",
-      "description": "Open the panel when a session starts (it docks only on wide terminals). Otherwise use /flow-map.",
+      "description": "Open the panel when a session starts (it docks only on wide terminals). Otherwise use /yatsude or the yatsude button in the footer.",
+      "default": false
+    },
+    "footerButton": {
+      "type": "boolean",
+      "title": "Footer button",
+      "description": "Show a yatsude button in the footer under the prompt that opens the panel.",
       "default": true
     }
   },
