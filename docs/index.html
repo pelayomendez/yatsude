@@ -75,6 +75,52 @@
   .panel pre { background: rgba(10,9,18,.92); }
   #yz-motion { position: fixed; right: 14px; bottom: 14px; z-index: 2; font: 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 1px; color: #FFF4E0; background: rgba(22,19,36,.9); border: 1px solid var(--accent); border-radius: 3px; padding: 8px 10px; cursor: pointer; }
   #yz-motion:focus-visible { outline: 2px solid #2EC4B6; outline-offset: 2px; }
+  .legend { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 0; margin: 14px 0 16px; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: #a9a6b8; }
+  .flow > p { margin: 2px 0 10px; }
+  .steps { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 8px; padding: 0; margin: 0; }
+  .steps li { counter-increment: step; position: relative; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px 9px; background: #1a1630; border: 1px solid #3a2f55; border-top: 2px solid var(--c); border-radius: 3px; }
+  .steps small { font: 10.5px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 1.5px; text-transform: uppercase; color: var(--c); }
+  .steps small::before { content: counter(step) " · "; color: #6f6a85; }
+  .steps strong { font-size: 14.5px; line-height: 1.3; }
+  .steps code { font-size: 12px; line-height: 1.45; color: #a9a6b8; }
+  .steps .loop { position: absolute; top: 6px; right: 8px; font-style: normal; color: #2EC4B6; }
+  .agent { --c: #2EC4B6; } .check { --c: #9B6BDF; } .you { --c: #F2A541; } .done { --c: #4FB477; }
+  .legend .agent, .legend .check, .legend .you, .legend .done { color: var(--c); }
+  .steps li.you { background: #2a2018; border-color: rgba(242,165,65,.55); border-top-color: #F2A541; }
+  .steps li.done { background: #142319; border-color: rgba(79,180,119,.45); }
+  .hero { position: relative; margin-top: 20px; }
+  .hero .label { color: #2EC4B6; }
+  .big { font: 800 44px/1.08 ui-sans-serif, system-ui, -apple-system, sans-serif; color: #FFF4E0; letter-spacing: -1px; margin: 14px 0 16px; text-shadow: none; }
+  .lead { font-size: 19px; line-height: 1.6; max-width: 720px; }
+  .small { font-size: 14px; }
+  .mock { margin: 26px 0; background: #161324; border: 1px solid rgba(155,107,223,.45); border-radius: 6px; overflow: hidden; }
+  .mock-top { display: flex; gap: 12px; align-items: center; padding: 10px 14px; border-bottom: 1px solid #3a2f55; font-size: 14.5px; }
+  .mock-top b { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--accent); }
+  .mock-top .mute { flex: 1; }
+  .pill { font: normal 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 5px 9px; border: 1px solid var(--c); color: var(--c); border-radius: 999px; }
+  .mock ol { list-style: none; margin: 0; padding: 10px 14px 12px; display: grid; gap: 6px; }
+  .mock li { font-size: 15px; color: #6f6a85; padding-left: 22px; position: relative; transition: color .3s; }
+  .mock li::before { content: "○"; position: absolute; left: 0; color: #6f6a85; }
+  .mock li.past { color: #a9a6b8; } .mock li.past::before { content: "✓"; color: #4FB477; }
+  .mock li.now { color: var(--c); } .mock li.now::before { content: "●"; color: var(--c); }
+  .mock li .mute { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: #6f6a85; margin-left: 6px; }
+  .mock li.you.now::before { content: "◆"; }
+  .install-line { display: flex; align-items: stretch; }
+  .install-line pre { flex: 1; margin: 0; border-radius: 6px 0 0 6px; background: rgba(10,9,18,.92); }
+  .copy { font: 700 15px/1 ui-sans-serif, system-ui, sans-serif; padding: 0 22px; background: var(--accent); color: #0d0b16; border: 0; border-radius: 0 6px 6px 0; cursor: pointer; }
+  .copy:focus-visible { outline: 2px solid #2EC4B6; outline-offset: 2px; }
+  .timeline { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 0; }
+  .timeline li { position: relative; display: grid; grid-template-columns: 150px 1fr; column-gap: 18px; padding: 12px 0 12px; border-top: 1px solid #2c2c3c; }
+  .timeline small { grid-row: span 2; font: 11.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 1.5px; text-transform: uppercase; color: var(--c); padding-top: 3px; }
+  .timeline strong { font-size: 16.5px; }
+  .timeline span { color: #d9d4e6; font-size: 15.5px; }
+  .pick td:first-child { white-space: normal; font-weight: 400; }
+  .pick td:last-child { white-space: nowrap; text-align: right; }
+  .pick code { color: var(--accent); font-weight: 600; }
+  .rules { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-top: 16px; }
+  .rules div { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: rgba(13,11,22,.9); border: 1px solid #3a2f55; border-left: 3px solid #4FB477; border-radius: 3px; }
+  .rules span { font-size: 15px; line-height: 1.45; color: #d9d4e6; }
+  @media (max-width: 600px) { .big { font-size: 34px; } .timeline li { grid-template-columns: 1fr; } .timeline small { grid-row: auto; } .install-line { flex-direction: column; } .install-line pre { border-radius: 6px 6px 0 0; } .copy { padding: 12px; border-radius: 0 0 6px 6px; } }
 </style>
 <script>
 (() => {
@@ -167,30 +213,142 @@
 </script>
 <main>
   <header>
-    <img src="sticker.png" alt="yatsude mascot: a ninja octopus">
+    <img src="sticker.png" alt="yatsude mascot">
     <h1>yatsude</h1>
     <p class="tag">More arms for your everyday work.</p>
     <p class="cta"><a class="primary" href="#install">Install</a><a href="https://github.com/pelayomendez/yatsude">GitHub</a></p>
   </header>
 
-<section class="panel" id="intro">
-  <p class="label">01 · intro</p>
+<section class="hero" id="intro">
+  <p class="label">for engineers who run coding agents every day</p>
+  <h2 class="big">Your daily loops,<br>run by agents.<br><span class="accent">More arms, same pair of eyes.</span></h2>
+  <p class="lead">yatsude is a set of Claude Code skills. Each one does one job: check a claim, review a merge request, hand a fix to a worker, check it in a browser. <strong>Flows</strong> chain them into the loops you run every day: the bug queue, MR reviews, the backlog, the night shift. A plain-text <strong>charter</strong> says what the agent may do alone. Nothing is pushed, merged or posted under your name without your word or your charter's.</p>
+  <div class="mock" aria-label="Illustration: a bug going through the support flow" data-state="0">
+    <div class="mock-top"><b>/support</b><span class="mute">NV-412 · login button does nothing</span><em class="pill"></em></div>
+    <ol>
+      <li class="agent">Qualify the bug</li>
+      <li class="you">You OK the order</li>
+      <li class="check">Confirm the cause <span class="mute">fresh agent</span></li>
+      <li class="agent">Fix it, test-first</li>
+      <li class="check">Review the change <span class="mute">second agent</span></li>
+      <li class="agent">Red on the old code, green on the new</li>
+      <li class="you">You merge</li>
+    </ol>
+  </div>
+  <div class="install-line"><pre id="cmd">/plugin marketplace add pelayomendez/yatsude
+/plugin install yatsude@yatsude</pre><button type="button" class="copy" data-copy="cmd">Copy</button></div>
+  <p class="mute small">Needs Claude Code. Flows that touch tickets and MRs use your tracker's and forge's CLI (Jira, GitLab or GitHub). MIT.</p>
+</section>
 
-  <p>A composable framework for AI-driven everyday work. <strong>Skills</strong> each do one job. <strong>Flows</strong> chain them into the loops you run every day. And when your loop isn't here, you <strong>write your own flow</strong>: one markdown file, no code.</p>
-  <p class="mute">Claude Code plugin · MIT · works with your tracker (Jira or similar) and forge (GitLab or GitHub)</p>
+<section class="panel" id="how">
+  <p class="label">01 · how it works</p>
+  <h2>One bug, from the queue to released.</h2>
+  <p>Here is a bug going through <code>/support</code>. You decide three times: which bugs, the push, the merge. Your charter can take the last two off your hands.</p>
+  <ol class="timeline">
+    <li class="you"><small>you</small><strong>Type /support</strong><span>It reads the bug queue and checks which bugs are ready for an agent: a clear report, a cause it can find in the code and the logs. You approve the order it will take them in.</span></li>
+    <li class="check"><small>a fresh agent</small><strong>Confirm the cause</strong><span>A new agent that has never seen the conversation checks the claim "this line causes the bug". If it doesn't hold, the bug waits and the next one starts. Nothing has changed yet.</span></li>
+    <li class="agent"><small>a worker</small><strong>Fix it, test-first</strong><span>A worker gets the bug in its own git worktree, writes a failing test, then the fix, and commits.</span></li>
+    <li class="check"><small>a second agent</small><strong>Review the change</strong><span>A reviewer reads the diff and runs the guard tests. Blocking findings go back to the worker, up to three rounds. After that it stops and asks you.</span></li>
+    <li class="agent"><small>a browser</small><strong>Prove it</strong><span>A check in a controlled browser, never yours: the bug must show on the old code and be gone on the new. The raw output goes into an evidence file.</span></li>
+    <li class="you"><small>you, or your charter</small><strong>Push and merge</strong><span>The MR opens with the evidence in its description. Pushing and merging wait for your word unless your charter grants them for this flow.</span></li>
+    <li class="done"><small>you get</small><strong>A released fix, with proof</strong><span>It watches the pipeline and the deploy until the test environment has the change, and moves the ticket.</span></li>
+  </ol>
+</section>
 
-  <h2>Units → flows → your flows</h2>
-  <table>
-    <tr><td class="accent">Units</td><td><strong>One job each.</strong> Check a claim with a fresh agent, review one MR, hand work to a worker, watch a pipeline, check a fix in a browser. They work alone too.</td></tr>
-    <tr><td class="accent">Flows</td><td><strong>A daily loop, as a command.</strong> A flow only sets the order of its skills, where it stops for you, and what happens when a step fails.</td></tr>
-    <tr><td class="accent">Your flows</td><td><strong>Your loop, your file.</strong> List the skills, write the steps, mark the stops. Or let <code>/new-flow</code> write it with you.</td></tr>
+<section class="panel" id="flows">
+  <p class="label">02 · flows</p>
+  <h2>Five flows. Pick the one for your loop.</h2>
+  <table class="pick">
+    <tr><td>Bugs piling up in a queue</td><td><code>/support</code></td></tr>
+    <tr><td>MRs waiting for review, yours and your team's</td><td><code>/mr-review</code></td></tr>
+    <tr><td>A backlog nobody trusts any more</td><td><code>/backlog</code></td></tr>
+    <tr><td>Tickets ready and a night ahead</td><td><code>/night-shift</code></td></tr>
+    <tr><td>A repo you want audited while you sleep</td><td><code>/tune-repo</code></td></tr>
+    <tr><td>One job only: check a claim, review one MR</td><td class="mute">just ask; the agent picks the unit</td></tr>
   </table>
+  <p>A flow is a list of steps, a unit on each, and the points where it stops for you. It never holds logic of its own.</p>
+  <ul class="legend" aria-label="How to read a flow">
+    <li class="agent">◉ a unit does the work</li>
+    <li class="check">◎ a second check, from fresh eyes</li>
+    <li class="you">◆ it stops for you</li>
+    <li class="done">● what you get</li>
+    <li>↻ loops until it passes</li>
+  </ul>
+  <div class="flows">
+    <div class="flow"><p><b>/support</b> <span class="mute">Takes bugs from report to released</span></p>
+      <ol class="steps" aria-label="/support step by step">
+        <li class="agent"><small>◉ unit</small><strong>Qualify</strong><code>qualify · code-check</code></li>
+        <li class="you"><small>◆ you</small><strong>Pick the bugs</strong><code>you OK the order</code></li>
+        <li class="check"><small>◎ second check</small><strong>Confirm the cause</strong><code>verify-claim</code></li>
+        <li class="agent"><small>◉ unit</small><i class="loop" aria-label="loops">↻</i><strong>Fix, test-first</strong><code>delegate</code></li>
+        <li class="check"><small>◎ second check</small><i class="loop" aria-label="loops">↻</i><strong>Review</strong><code>review-change, up to 3 rounds</code></li>
+        <li class="agent"><small>◉ unit</small><strong>Prove it</strong><code>ui-check red → green · evidence</code></li>
+        <li class="you"><small>◆ you</small><strong>Push and merge</strong><code>unless your charter grants it</code></li>
+        <li class="done"><small>● you get</small><strong>Released</strong><code>watched until it is live</code></li>
+      </ol>
+    </div>
+    <div class="flow"><p><b>/mr-review</b> <span class="mute">Reviews open MRs; you decide on each</span></p>
+      <ol class="steps" aria-label="/mr-review step by step">
+        <li class="agent"><small>◉ unit</small><strong>List new heads</strong><code>only MRs that changed</code></li>
+        <li class="agent"><small>◉ unit</small><strong>Review</strong><code>review-change · evidence</code></li>
+        <li class="check"><small>◎ second check</small><strong>Check the findings</strong><code>verify-claim</code></li>
+        <li class="you"><small>◆ you</small><strong>You decide each MR</strong><code>fix · merge · comment · leave</code></li>
+        <li class="agent"><small>◉ unit</small><i class="loop" aria-label="loops">↻</i><strong>Fix yours</strong><code>delegate, back to review</code></li>
+        <li class="you"><small>◆ you</small><strong>Push, merge, post</strong><code>only on your word</code></li>
+        <li class="done"><small>● you get</small><strong>A ledger</strong><code>per MR: head, verdict, your call</code></li>
+      </ol>
+    </div>
+    <div class="flow"><p><b>/backlog</b> <span class="mute">Cleans and orders a backlog</span></p>
+      <ol class="steps" aria-label="/backlog step by step">
+        <li class="agent"><small>◉ unit</small><strong>Snapshot</strong><code>snapshot-backlog · code-check</code></li>
+        <li class="agent"><small>◉ unit</small><strong>Propose closes</strong><code>prune-backlog</code></li>
+        <li class="check"><small>◎ second check</small><strong>Check each proposal</strong><code>verify-claim</code></li>
+        <li class="you"><small>◆ you</small><strong>Approve closes</strong><code>by id, or none</code></li>
+        <li class="agent"><small>◉ unit</small><strong>Order</strong><code>order-backlog</code></li>
+        <li class="you"><small>◆ you</small><strong>Answer its questions</strong><code>value · deadlines · links</code></li>
+        <li class="done"><small>● you get</small><strong>A ranked queue</strong><code>report.md</code></li>
+      </ol>
+    </div>
+    <div class="flow"><p><b>/tune-repo</b> <span class="mute">Audits a repo overnight into one report</span></p>
+      <ol class="steps" aria-label="/tune-repo step by step">
+        <li class="agent"><small>◉ unit</small><strong>Pin one commit</strong><code>fetch only</code></li>
+        <li class="agent"><small>◉ unit</small><strong>Read the charter</strong><code>never asks at night</code></li>
+        <li class="agent"><small>◉ unit</small><i class="loop" aria-label="loops">↻</i><strong>Audit each area</strong><code>delegate, retried each tick</code></li>
+        <li class="check"><small>◎ second check</small><strong>Check the top five</strong><code>verify-claim</code></li>
+        <li class="done"><small>● you get</small><strong>A morning report</strong><code>you decide each item</code></li>
+      </ol>
+    </div>
+    <div class="flow"><p><b>/night-shift</b> <span class="mute">Works tickets while you are away</span></p>
+      <ol class="steps" aria-label="/night-shift step by step">
+        <li class="you"><small>◆ you</small><strong>The decision round</strong><code>tonight’s grants, in your charter</code></li>
+        <li class="agent"><small>◉ unit</small><strong>Preflight</strong><code>reap-procs · watch</code></li>
+        <li class="check"><small>◎ second check</small><strong>Confirm the cause</strong><code>verify-claim</code></li>
+        <li class="agent"><small>◉ unit</small><i class="loop" aria-label="loops">↻</i><strong>Implement</strong><code>delegate</code></li>
+        <li class="check"><small>◎ second check</small><i class="loop" aria-label="loops">↻</i><strong>Gates</strong><code>review-change · ui-check · verify-claim</code></li>
+        <li class="agent"><small>◉ unit</small><strong>Push and merge</strong><code>only under tonight’s grant</code></li>
+        <li class="done"><small>● you get</small><strong>A morning handoff</strong><code>handoff</code></li>
+      </ol>
+    </div>
+  </div>
+</section>
 
+<section class="panel" id="rules">
+  <p class="label">03 · the rules it keeps</p>
+  <h2>Proof, not promises.</h2>
+  <p>An agent saying "fixed" is not proof. These rules are why the MR you get is worth reading.</p>
+  <div class="rules">
+    <div><strong>Claims get a second look</strong><span>"The cause is this line", "the reviewer found nothing": a fresh agent that sees only the claim and its evidence checks it.</span></div>
+    <div><strong>Red, then green</strong><span>A fix ships only when the bug shows on the old code and is gone on the new, with the raw output to prove it.</span></div>
+    <div><strong>Your charter decides</strong><span>One plain-text file says, per repo or per night, what the agent may do alone, must ask first, or must never do.</span></div>
+    <div><strong>Nothing goes out in your name</strong><span>Comments, MR texts and posts are shown to you first. You approve the exact text.</span></div>
+    <div><strong>Stuck means it stops</strong><span>Three review rounds without a pass, a cause that doesn't hold, a check it can't run: it stops and tells you why.</span></div>
+    <div><strong>It survives a /clear</strong><span>Every run keeps its files in one folder and a handoff, so the next session picks up where this one left off.</span></div>
+  </div>
 </section>
 
 <section class="panel" id="units">
-  <p class="label">02 · units</p>
-  <h2>Units: one job each</h2>
+  <p class="label">04 · units</p>
+  <h2>Units: one job each.</h2>
   <p>The building blocks. The agent reaches for each on its own, inside a flow or outside one. Every unit declares what it does beyond reading; the ones in <span class="amber">amber</span> wait on a stop or on your charter.</p>
   <div class="carts">
     <div class="cart"><b>verify-claim</b><span>Checks a claim with a fresh agent</span><em><i class="">spawn</i></em></div>
@@ -198,7 +356,6 @@
     <div class="cart"><b>watch</b><span>Watches a pipeline, MR or deploy</span><em><i class="">spawn</i><i class="">write-files</i></em></div>
     <div class="cart"><b>handoff</b><span>Writes the file the next session resumes from</span><em><i class="">write-files</i></em></div>
     <div class="cart"><b>review-change</b><span>Reviews one MR at its current head</span><em><i class="">spawn</i><i class="">write-files</i></em></div>
-    <div class="cart"><b>evidence</b><span>Proves a fix with raw red and green output</span><em><i class="">spawn</i><i class="">write-files</i></em></div>
     <div class="cart"><b>ui-check</b><span>Checks a fix in a controlled browser</span><em><i class="">browser</i><i class="">spawn</i><i class="">write-files</i></em></div>
     <div class="cart"><b>qualify</b><span>Checks a bug is ready for an agent</span><em><i class="risky">tracker-write</i><i class="risky">post</i><i class="">browser</i><i class="">write-files</i></em></div>
     <div class="cart"><b>code-check</b><span>Checks what the code says about tickets</span><em><i class="">write-files</i></em></div>
@@ -222,18 +379,8 @@
 - tests: my-test-review-skill</pre>
 </section>
 
-<section class="panel" id="flows">
-  <p class="label">03 · flows</p>
-  <h2>Flows that ship</h2>
-  <p>A daily loop as a command. A flow only sets the order of its units, where it <span class="amber">⏸</span> stops for you, and what happens when a step fails.</p>
-  <div class="flows">
-    <div class="flow"><b>/support</b> <span class="mute">Takes bugs from report to released</span><br><code>qualify <span class="accent">→</span> code-check <span class="amber">⏸</span> <span class="accent">→</span> verify-claim <span class="accent">→</span> ticket-pick <span class="accent">→</span> delegate <span class="amber">⏸</span> <span class="accent">→</span> ui-check <span class="accent">→</span> evidence <span class="amber">⏸</span> <span class="accent">→</span> watch <span class="amber">⏸</span></code></div>
-    <div class="flow"><b>/mr-review</b> <span class="mute">Reviews open MRs; you decide on each</span><br><code>review-change <span class="accent">→</span> evidence <span class="accent">→</span> verify-claim <span class="amber">⏸</span> <span class="accent">→</span> delegate <span class="accent">→</span> ui-check</code></div>
-    <div class="flow"><b>/backlog</b> <span class="mute">Cleans and orders a backlog</span><br><code>snapshot-backlog <span class="accent">→</span> code-check <span class="accent">→</span> prune-backlog <span class="accent">→</span> verify-claim <span class="amber">⏸</span> <span class="accent">→</span> order-backlog <span class="amber">⏸</span></code></div>
-    <div class="flow"><b>/tune-repo</b> <span class="mute">Audits a repo overnight into one report</span><br><code><span class="amber">⏸</span> charter <span class="accent">→</span> reap-procs <span class="accent">→</span> delegate <span class="accent">→</span> verify-claim <span class="accent">→</span> handoff <span class="amber">⏸</span></code></div>
-    <div class="flow"><b>/night-shift</b> <span class="mute">Works tickets while you are away</span><br><code><span class="amber">⏸</span> order-backlog <span class="accent">→</span> reap-procs <span class="accent">→</span> delegate <span class="accent">→</span> review-change <span class="accent">→</span> ui-check <span class="accent">→</span> verify-claim</code></div>
-  </div>
-
+<section class="panel" id="own">
+  <p class="label">05 · your own flows</p>
   <h2>Write your own flow</h2>
   <p>Type <code>/new-flow</code> and describe a loop you run by hand. It builds the flow with you and writes the file.</p>
 <pre><span class="accent">&gt; /new-flow hotfix</span>
@@ -268,12 +415,16 @@ Steps, in order:
 3. <span class="accent">review-change</span> at the new head.
 4. <span class="accent">ui-check</span> it locally.
 5. <span class="amber">Stop:</span> show the MR, ask before merging.</pre>
-  <p>Every skill below is a building block. The flows that ship are worked examples: open <a href="https://github.com/pelayomendez/yatsude/blob/main/skills/flows/support/SKILL.md">/support</a> to see a full one, failures and all.</p>
+  <p>The flows that ship are worked examples: open <a href="https://github.com/pelayomendez/yatsude/blob/main/skills/flows/support/SKILL.md">/support</a> to see a full one, failures and all.</p>
 
   <h2>Checked before it runs</h2>
   <p>Each flow ships with a <code>flow.yaml</code> beside its text: its units, its slots, its stops and what each one guards. CI works out every effect a flow can have from its units, and fails if a push, merge, post or ticket change has neither a stop before it nor a grant in your charter. Flows from the community come in by pull request, labelled <em>experimental</em> until reviewed, and can't lean on your charter.</p>
 
-  <h2>The yatsude panel</h2>
+</section>
+
+<section class="panel" id="panel">
+  <p class="label">06 · the panel</p>
+  <h2>Every flow, one pane.</h2>
   <p>An optional pane beside the chat: every flow in your skills folder, yours included, as a chain of its steps with a ⏸ where it stops for you, and your units with a filter. Click a name to put it in the prompt; <strong>edit</strong> and <strong>+ new flow</strong> open <code>/new-flow</code>. Hover a unit and it lights up in every flow that uses it.</p>
 <pre><span style="display:inline-block;line-height:1.05;vertical-align:middle" class="accent">   ▄▄█████▄▄
   ██▀▀▀▀▀▀▀██▄▄
@@ -303,17 +454,38 @@ review-change  <span class="mute">Reviews one MR at its current head</span></pre
   <h2 id="install">Install</h2>
 <pre>/plugin marketplace add pelayomendez/yatsude
 /plugin install yatsude@yatsude
-/plugin install flow-map@yatsude   <span class="mute"># optional: the yatsude panel</span></pre>
+/plugin install flow-map@yatsude   <span class="mute"># optional: the panel</span></pre>
   <p>Or <code>npx skills@latest add pelayomendez/yatsude</code> to copy them into a project. Install one way, not both.</p>
   <p><strong>Needs:</strong> Claude Code; your tracker's CLI or MCP (for Jira, <code>acli</code>) and your forge's CLI (<code>glab</code> or <code>gh</code>) for the flows that touch tickets and MRs; a controlled-browser MCP (e.g. chrome-devtools) for browser checks. Details in the <a href="https://github.com/pelayomendez/yatsude#readme">README</a>.</p>
+  <p><strong>Your first run:</strong> <code>/backlog &lt;epic&gt;</code> only reads and proposes, so it is a safe start. Then <code>/new-flow</code> to turn one of your own loops into a command.</p>
 
   <h2>FAQ</h2>
   <p><strong>Does it push or merge without me?</strong> No. Merges, pushes and anything posted under your name wait for your word, unless your charter grants them.<br>
   <strong>GitHub or GitLab, Jira or something else?</strong> Skills name the step, not the tool; your flow config says which CLI or MCP to use.<br>
-  <strong>How do I start?</strong> <code>/backlog &lt;epic&gt;</code> only reads. Then <code>/new-flow</code> to turn one of your own loops into a command.</p>
+  <strong>Is it a dark factory?</strong> No. You stay on the loop: when a result is wrong you change the flow or the charter, instead of redoing the result by hand.</p>
 
   <p class="mute">The name is Japanese: <em>yatsude</em> (八つ手), "eight hands".</p>
 </section>
+<script>
+(() => {
+  document.querySelectorAll('button.copy').forEach(b => b.addEventListener('click', () => {
+    navigator.clipboard.writeText(document.getElementById(b.dataset.copy).innerText).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500) })
+  }))
+  // The hero card walks one bug through /support: each step lights up, the pill says who acts.
+  const mock = document.querySelector('.mock'); if (!mock) return
+  const steps = [...mock.querySelectorAll('li')], pill = mock.querySelector('.pill')
+  const say = { agent: 'working', check: 'checking', you: 'needs you', done: 'released' }
+  let i = 0
+  const show = () => {
+    steps.forEach((s, k) => s.className = s.className.replace(/ ?(now|past)/g, '') + (k < i ? ' past' : k === i ? ' now' : ''))
+    const role = i < steps.length ? steps[i].classList[0] : 'done'
+    pill.textContent = say[role]; pill.className = 'pill ' + role
+  }
+  show()
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  setInterval(() => { i = (i + 1) % (steps.length + 2); show() }, 1600)
+})()
+</script>
 
   <footer>MIT · by <a href="https://github.com/pelayomendez">Pelayo Méndez</a></footer>
 </main>
