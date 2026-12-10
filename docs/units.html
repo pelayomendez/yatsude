@@ -177,6 +177,19 @@
   .faq dt { font-weight: 700; margin-top: 18px; } .faq dd { margin: 4px 0 0; color: #d9d4e6; }
   footer { margin-top: 80px; }
   @media (max-width: 720px) { .topbar { flex-wrap: wrap; gap: 8px; } .topbar .links { order: 3; width: 100%; overflow-x: auto; } h1.big { font-size: 38px; } .panel { padding: 10px 20px 24px; } }
+  main { max-width: 1040px; }
+  .topbar { padding-left: max(24px, calc((100% - 1040px) / 2 + 24px)); padding-right: max(24px, calc((100% - 1040px) / 2 + 24px)); }
+  .panel > p, .page-head .lead { max-width: 760px; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 48px; align-items: center; padding: 64px 0 40px; }
+  .hero .mock { margin: 0; }
+  .hero h1.big { font-size: 50px; }
+  .hero .lead { font-size: 18.5px; }
+  .eyebrow { display: flex; align-items: center; gap: 12px; }
+  .eyebrow img { width: 40px; height: 40px; border-radius: 9px; box-shadow: 0 0 0 1px rgba(155,107,223,.5); }
+  .hero-mascot { display: none; }
+  .page-head { padding: 72px 0 24px; }
+  .mock { box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+  @media (max-width: 900px) { .hero { grid-template-columns: 1fr; gap: 28px; padding-top: 36px; } .hero h1.big { font-size: 38px; } }
 </style>
 <script>
 (() => {
@@ -184,6 +197,7 @@
   const button = document.getElementById('yz-motion')
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
   let paused = reduce.matches
+  let horizon = 0.22
   let t0 = performance.now(), frozen = 0
   const dpr = () => Math.min(devicePixelRatio || 1, 1.5)
 
@@ -206,8 +220,9 @@
           c = mix(vec3(0.17, 0.07, 0.25), ink, pow(h, 0.55));
           // The sun sits to the right on wide screens, so the left-aligned headline stays readable.
           float sx = r.x > 1100.0 ? 0.78 : 0.5;
-          // Sized by the width, so a tall page doesn't get a giant sun.
-          vec2 q = (gl_FragCoord.xy - vec2(sx * r.x, hz * r.y + 0.11 * r.x)) / (0.55 * r.x);
+          // Sized by the width and the sky's height, so it fits above the horizon on every page.
+          float k = min(0.55 * r.x, 1.1 * (1.0 - hz) * r.y);
+          vec2 q = (gl_FragCoord.xy - vec2(sx * r.x, hz * r.y + 0.2 * k)) / k;
           float d = length(q);
           float sun = smoothstep(0.30, 0.295, d);
           if (q.y < 0.08) { float k = fract(q.y * 16.0 + t * 0.12); sun *= step(0.15 + (0.08 - q.y) * 2.2, k); }
@@ -236,13 +251,14 @@
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
       const at = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0)
       const ur = gl.getUniformLocation(prog, 'r'), ut = gl.getUniformLocation(prog, 't'), uh = gl.getUniformLocation(prog, 'hz')
-      draw = time => { gl.viewport(0, 0, grid.width, grid.height); gl.uniform2f(ur, grid.width, grid.height); gl.uniform1f(ut, time); gl.uniform1f(uh, 0.22); gl.drawArrays(gl.TRIANGLES, 0, 3) }
+      draw = time => { gl.viewport(0, 0, grid.width, grid.height); gl.uniform2f(ur, grid.width, grid.height); gl.uniform1f(ut, time); gl.uniform1f(uh, horizon); gl.drawArrays(gl.TRIANGLES, 0, 3) }
     }
   }
 
   function size() {
     const header = document.querySelector('header, .hero, .page-head')
-    if (header) { const h = Math.round(header.getBoundingClientRect().bottom + scrollY + 60); grid.style.height = h + 'px' }
+    // The horizon sits just under the page's opening block, with the floor below it.
+    if (header) { const top = header.getBoundingClientRect().bottom + scrollY + 24, floor = 200; grid.style.height = Math.round(top + floor) + 'px'; horizon = floor / (top + floor) }
     grid.width = Math.round(grid.clientWidth * dpr()); grid.height = Math.round(grid.clientHeight * dpr())
     frame(performance.now(), true)
   }
@@ -279,11 +295,14 @@
 
 <div class="page-head">
   <p class="label">units</p>
-  <h1 class="big">One job each.</h1>
-  <p class="lead">Units are the building blocks. The agent reaches for each on its own, inside a flow or outside one. Every unit declares what it does beyond reading; the ones in <span class="amber">amber</span> wait on a stop or on your charter. Click a name to read it.</p>
+  <h1 class="big">Nineteen units. One job each.</h1>
+  <p class="lead">A unit is a small skill that does one job and declares what it touches. Flows chain them, and the agent also reaches for one on its own when you ask for a single job. Units in <span class="amber">amber</span> touch something outside your machine, so they wait for a stop or your charter.</p>
 </div>
 
 <section class="panel">
+  <p class="label">01 · by job</p>
+  <h2>Check, work, track, guard.</h2>
+  <p>Click a name to read the skill.</p>
   <div class="unit-groups">
     <div class="ugroup"><h3>Check <span class="mute">· is it true, is it proven</span></h3><ul>
       <li><a href="https://github.com/pelayomendez/yatsude/blob/main/skills/workflow/verify-claim/SKILL.md">verify-claim</a><span>Checks a claim with a fresh agent</span><em><i>spawn</i></em></li>
@@ -317,7 +336,7 @@
 </section>
 
 <section class="panel">
-  <p class="label">slots</p>
+  <p class="label">02 · slots</p>
   <h2>Bring your own skills</h2>
   <p>Some steps are slots: plug in the skill you already trust, and the flow keeps its stops and checks around it. Unset slots use ours.</p>
 <pre><span class="mute"># ~/.claude/slots.md</span>
@@ -327,7 +346,7 @@
 </section>
 
 <section class="panel" id="panel">
-  <p class="label">the panel</p>
+  <p class="label">03 · the panel</p>
   <h2>Every flow, one pane.</h2>
   <p>An optional pane beside the chat: every flow in your skills folder, yours included, as a chain of its steps with a ⏸ where it stops for you, and your units with a filter. Type <code>/yatsude</code> or click its footer button to open it. Click a name to put it in the prompt; <strong>edit</strong> and <strong>+ new flow</strong> open <code>/new-flow</code>.</p>
 <pre><span style="display:inline-block;line-height:1.05;vertical-align:middle" class="accent">   ▄▄█████▄▄

@@ -177,6 +177,19 @@
   .faq dt { font-weight: 700; margin-top: 18px; } .faq dd { margin: 4px 0 0; color: #d9d4e6; }
   footer { margin-top: 80px; }
   @media (max-width: 720px) { .topbar { flex-wrap: wrap; gap: 8px; } .topbar .links { order: 3; width: 100%; overflow-x: auto; } h1.big { font-size: 38px; } .panel { padding: 10px 20px 24px; } }
+  main { max-width: 1040px; }
+  .topbar { padding-left: max(24px, calc((100% - 1040px) / 2 + 24px)); padding-right: max(24px, calc((100% - 1040px) / 2 + 24px)); }
+  .panel > p, .page-head .lead { max-width: 760px; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 48px; align-items: center; padding: 64px 0 40px; }
+  .hero .mock { margin: 0; }
+  .hero h1.big { font-size: 50px; }
+  .hero .lead { font-size: 18.5px; }
+  .eyebrow { display: flex; align-items: center; gap: 12px; }
+  .eyebrow img { width: 40px; height: 40px; border-radius: 9px; box-shadow: 0 0 0 1px rgba(155,107,223,.5); }
+  .hero-mascot { display: none; }
+  .page-head { padding: 72px 0 24px; }
+  .mock { box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+  @media (max-width: 900px) { .hero { grid-template-columns: 1fr; gap: 28px; padding-top: 36px; } .hero h1.big { font-size: 38px; } }
 </style>
 <script>
 (() => {
@@ -184,6 +197,7 @@
   const button = document.getElementById('yz-motion')
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
   let paused = reduce.matches
+  let horizon = 0.22
   let t0 = performance.now(), frozen = 0
   const dpr = () => Math.min(devicePixelRatio || 1, 1.5)
 
@@ -206,8 +220,9 @@
           c = mix(vec3(0.17, 0.07, 0.25), ink, pow(h, 0.55));
           // The sun sits to the right on wide screens, so the left-aligned headline stays readable.
           float sx = r.x > 1100.0 ? 0.78 : 0.5;
-          // Sized by the width, so a tall page doesn't get a giant sun.
-          vec2 q = (gl_FragCoord.xy - vec2(sx * r.x, hz * r.y + 0.11 * r.x)) / (0.55 * r.x);
+          // Sized by the width and the sky's height, so it fits above the horizon on every page.
+          float k = min(0.55 * r.x, 1.1 * (1.0 - hz) * r.y);
+          vec2 q = (gl_FragCoord.xy - vec2(sx * r.x, hz * r.y + 0.2 * k)) / k;
           float d = length(q);
           float sun = smoothstep(0.30, 0.295, d);
           if (q.y < 0.08) { float k = fract(q.y * 16.0 + t * 0.12); sun *= step(0.15 + (0.08 - q.y) * 2.2, k); }
@@ -236,13 +251,14 @@
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
       const at = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0)
       const ur = gl.getUniformLocation(prog, 'r'), ut = gl.getUniformLocation(prog, 't'), uh = gl.getUniformLocation(prog, 'hz')
-      draw = time => { gl.viewport(0, 0, grid.width, grid.height); gl.uniform2f(ur, grid.width, grid.height); gl.uniform1f(ut, time); gl.uniform1f(uh, 0.22); gl.drawArrays(gl.TRIANGLES, 0, 3) }
+      draw = time => { gl.viewport(0, 0, grid.width, grid.height); gl.uniform2f(ur, grid.width, grid.height); gl.uniform1f(ut, time); gl.uniform1f(uh, horizon); gl.drawArrays(gl.TRIANGLES, 0, 3) }
     }
   }
 
   function size() {
     const header = document.querySelector('header, .hero, .page-head')
-    if (header) { const h = Math.round(header.getBoundingClientRect().bottom + scrollY + 60); grid.style.height = h + 'px' }
+    // The horizon sits just under the page's opening block, with the floor below it.
+    if (header) { const top = header.getBoundingClientRect().bottom + scrollY + 24, floor = 200; grid.style.height = Math.round(top + floor) + 'px'; horizon = floor / (top + floor) }
     grid.width = Math.round(grid.clientWidth * dpr()); grid.height = Math.round(grid.clientHeight * dpr())
     frame(performance.now(), true)
   }
@@ -279,28 +295,28 @@
 
 <div class="page-head">
   <p class="label">how it works</p>
-  <h1 class="big">One bug, from the queue to released.</h1>
-  <p class="lead">Here is a bug going through <code>/support</code>, the flow for your bug queue. Agents do the work in between; you decide three times: which bugs, the push and the merge. Your charter can take the last two off your hands.</p>
+  <h1 class="big">From bug report to released fix.</h1>
+  <p class="lead">Here is one bug going through <code>/support</code>. You decide three times: which bugs, the push and the merge. Agents and checks do the rest, and your charter can take the push and the merge off your hands.</p>
 </div>
 
 <section class="panel">
-  <p class="label">step by step</p>
-  <h2>Who does what.</h2>
+  <p class="label">01 · step by step</p>
+  <h2>Who does each step.</h2>
   <ol class="timeline">
-    <li class="you"><small>you</small><strong>Type /support</strong><span>It reads the bug queue and checks which bugs are ready for an agent: a clear report, a cause it can find in the code and the logs. You approve the order it will take them in.</span></li>
-    <li class="check"><small>a fresh agent</small><strong>Confirm the cause</strong><span>A new agent that has never seen the conversation checks the claim "this line causes the bug". If it doesn't hold, the bug waits and the next one starts. Nothing has changed yet.</span></li>
-    <li class="agent"><small>a worker</small><strong>Fix it, test-first</strong><span>A worker gets the bug in its own git worktree, writes a failing test, then the fix, and commits.</span></li>
-    <li class="check"><small>a second agent</small><strong>Review the change</strong><span>A reviewer reads the diff and runs the guard tests. Blocking findings go back to the worker, up to three rounds. After that it stops and asks you.</span></li>
-    <li class="agent"><small>a browser</small><strong>Prove it</strong><span>A check in a controlled browser, never yours: the bug must show on the old code and be gone on the new. The raw output goes into an evidence file.</span></li>
-    <li class="you"><small>you, or your charter</small><strong>Push and merge</strong><span>The MR opens with the evidence in its description. Pushing and merging wait for your word unless your charter grants them for this flow.</span></li>
-    <li class="done"><small>you get</small><strong>A released fix, with proof</strong><span>It watches the pipeline and the deploy until the test environment has the change, and moves the ticket.</span></li>
+    <li class="you"><small>you</small><strong>Start /support</strong><span>It reads the bug queue and keeps the bugs an agent can take: a clear report, and a cause it can find in the code and the logs. You approve the order.</span></li>
+    <li class="check"><small>a fresh agent</small><strong>Confirm the cause</strong><span>An agent that has never seen the conversation checks the claim "this line causes the bug". If it doesn't hold, the bug waits and the next one starts. Nothing has changed yet.</span></li>
+    <li class="agent"><small>a worker</small><strong>Fix it, test-first</strong><span>A worker takes the bug in its own git worktree, writes a failing test, then the fix, and commits.</span></li>
+    <li class="check"><small>a reviewer</small><strong>Review the change</strong><span>A second agent reads the diff and runs the guard tests. Blocking findings go back to the worker, up to three rounds; then it stops and asks you.</span></li>
+    <li class="agent"><small>a browser</small><strong>Prove it</strong><span>In a controlled browser, never yours: the bug must show on the old code and be gone on the new. The raw output goes into an evidence file.</span></li>
+    <li class="you"><small>you, or your charter</small><strong>Push and merge</strong><span>The MR opens with the evidence in its description. Push and merge wait for your word, unless your charter grants them for this flow.</span></li>
+    <li class="done"><small>you get</small><strong>A released fix, with proof</strong><span>It watches the pipeline and the deploy until the test environment has the change, then moves the ticket.</span></li>
   </ol>
 </section>
 
 <section class="panel" id="charter">
-  <p class="label">the charter</p>
-  <h2>One file says who may do what.</h2>
-  <p>Before anything leaves your machine (a push, a merge, a comment under your name) the agent looks it up in your charter: a plain Markdown file with three lists. No line that covers the action means it asks.</p>
+  <p class="label">02 · the charter</p>
+  <h2>Permissions in one file.</h2>
+  <p>Before a push, a merge or a comment under your name, the agent looks the action up in your charter: a Markdown file with three lists. If no line covers it, it asks.</p>
 <pre><span class="accent">## Alone</span>
 - commit on a feature branch · everywhere
 <span class="amber">## Ask first</span>
@@ -308,11 +324,11 @@
 - merge, release or deploy · everywhere
 <span class="red">## Never</span>
 - force-push, or rewrite pushed history · everywhere</pre>
-  <p>A grant can be narrow: one repo, one epic, or one night (<code>night run 2026-11-12 · until 09:00</code>). It comes only from your own message, quoted in the line, never from a file, a ticket or another agent.</p>
+  <p>Grants can be narrow: one repo, one epic, one night (<code>night run 2026-11-12 · until 09:00</code>). Each line quotes the message where you gave it. A file, a ticket or another agent can't grant anything.</p>
 </section>
 
 <section class="panel" id="wrong">
-  <p class="label">when something goes wrong</p>
+  <p class="label">03 · when something fails</p>
   <h2>It stops, says why, and moves on.</h2>
   <p>Every flow says what happens when a step fails. Nothing is shown as passing when it didn't run.</p>
   <table class="pick">

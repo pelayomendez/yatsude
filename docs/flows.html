@@ -177,6 +177,19 @@
   .faq dt { font-weight: 700; margin-top: 18px; } .faq dd { margin: 4px 0 0; color: #d9d4e6; }
   footer { margin-top: 80px; }
   @media (max-width: 720px) { .topbar { flex-wrap: wrap; gap: 8px; } .topbar .links { order: 3; width: 100%; overflow-x: auto; } h1.big { font-size: 38px; } .panel { padding: 10px 20px 24px; } }
+  main { max-width: 1040px; }
+  .topbar { padding-left: max(24px, calc((100% - 1040px) / 2 + 24px)); padding-right: max(24px, calc((100% - 1040px) / 2 + 24px)); }
+  .panel > p, .page-head .lead { max-width: 760px; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 48px; align-items: center; padding: 64px 0 40px; }
+  .hero .mock { margin: 0; }
+  .hero h1.big { font-size: 50px; }
+  .hero .lead { font-size: 18.5px; }
+  .eyebrow { display: flex; align-items: center; gap: 12px; }
+  .eyebrow img { width: 40px; height: 40px; border-radius: 9px; box-shadow: 0 0 0 1px rgba(155,107,223,.5); }
+  .hero-mascot { display: none; }
+  .page-head { padding: 72px 0 24px; }
+  .mock { box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+  @media (max-width: 900px) { .hero { grid-template-columns: 1fr; gap: 28px; padding-top: 36px; } .hero h1.big { font-size: 38px; } }
 </style>
 <script>
 (() => {
@@ -184,6 +197,7 @@
   const button = document.getElementById('yz-motion')
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
   let paused = reduce.matches
+  let horizon = 0.22
   let t0 = performance.now(), frozen = 0
   const dpr = () => Math.min(devicePixelRatio || 1, 1.5)
 
@@ -206,8 +220,9 @@
           c = mix(vec3(0.17, 0.07, 0.25), ink, pow(h, 0.55));
           // The sun sits to the right on wide screens, so the left-aligned headline stays readable.
           float sx = r.x > 1100.0 ? 0.78 : 0.5;
-          // Sized by the width, so a tall page doesn't get a giant sun.
-          vec2 q = (gl_FragCoord.xy - vec2(sx * r.x, hz * r.y + 0.11 * r.x)) / (0.55 * r.x);
+          // Sized by the width and the sky's height, so it fits above the horizon on every page.
+          float k = min(0.55 * r.x, 1.1 * (1.0 - hz) * r.y);
+          vec2 q = (gl_FragCoord.xy - vec2(sx * r.x, hz * r.y + 0.2 * k)) / k;
           float d = length(q);
           float sun = smoothstep(0.30, 0.295, d);
           if (q.y < 0.08) { float k = fract(q.y * 16.0 + t * 0.12); sun *= step(0.15 + (0.08 - q.y) * 2.2, k); }
@@ -236,13 +251,14 @@
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
       const at = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0)
       const ur = gl.getUniformLocation(prog, 'r'), ut = gl.getUniformLocation(prog, 't'), uh = gl.getUniformLocation(prog, 'hz')
-      draw = time => { gl.viewport(0, 0, grid.width, grid.height); gl.uniform2f(ur, grid.width, grid.height); gl.uniform1f(ut, time); gl.uniform1f(uh, 0.22); gl.drawArrays(gl.TRIANGLES, 0, 3) }
+      draw = time => { gl.viewport(0, 0, grid.width, grid.height); gl.uniform2f(ur, grid.width, grid.height); gl.uniform1f(ut, time); gl.uniform1f(uh, horizon); gl.drawArrays(gl.TRIANGLES, 0, 3) }
     }
   }
 
   function size() {
     const header = document.querySelector('header, .hero, .page-head')
-    if (header) { const h = Math.round(header.getBoundingClientRect().bottom + scrollY + 60); grid.style.height = h + 'px' }
+    // The horizon sits just under the page's opening block, with the floor below it.
+    if (header) { const top = header.getBoundingClientRect().bottom + scrollY + 24, floor = 200; grid.style.height = Math.round(top + floor) + 'px'; horizon = floor / (top + floor) }
     grid.width = Math.round(grid.clientWidth * dpr()); grid.height = Math.round(grid.clientHeight * dpr())
     frame(performance.now(), true)
   }
@@ -280,10 +296,12 @@
 <div class="page-head">
   <p class="label">flows</p>
   <h1 class="big">Five flows. Pick the one for your loop.</h1>
-  <p class="lead">A flow is one of your daily loops as a command. It sets the order of the units, where it stops for you, and what happens when a step fails. Start from the loop you want off your plate:</p>
+  <p class="lead">A flow is one of your daily loops as a command: units in order, the points where it stops for you, and what happens when a step fails. Start from what you want off your plate.</p>
 </div>
 
 <section class="panel">
+  <p class="label">01 · which flow</p>
+  <h2>Start from the problem.</h2>
   <table class="pick">
     <tr><td>Bugs piling up in a queue</td><td><code>/support</code></td></tr>
     <tr><td>MRs waiting for review, yours and your team's</td><td><code>/mr-review</code></td></tr>
@@ -295,9 +313,9 @@
 </section>
 
 <section class="panel">
-  <p class="label">step by step</p>
+  <p class="label">02 · step by step</p>
   <h2>What each flow does.</h2>
-  <p>A flow is a list of steps, a unit on each, and the points where it stops for you. It never holds logic of its own.</p>
+  <p>Each card is one step, and its colour says who acts. A flow holds no logic of its own: the work is in the units.</p>
   <ul class="legend" aria-label="How to read a flow">
     <li class="agent">◉ a unit does the work</li>
     <li class="check">◎ a second check, from fresh eyes</li>
@@ -364,7 +382,7 @@
 </section>
 
 <section class="panel" id="own">
-  <p class="label">your own flows</p>
+  <p class="label">03 · your own flows</p>
   <h2>Write your own flow</h2>
   <p>Type <code>/new-flow</code> and describe a loop you run by hand. It builds the flow with you and writes the file.</p>
 <pre><span class="accent">&gt; /new-flow hotfix</span>

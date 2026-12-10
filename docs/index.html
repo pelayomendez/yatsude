@@ -177,6 +177,19 @@
   .faq dt { font-weight: 700; margin-top: 18px; } .faq dd { margin: 4px 0 0; color: #d9d4e6; }
   footer { margin-top: 80px; }
   @media (max-width: 720px) { .topbar { flex-wrap: wrap; gap: 8px; } .topbar .links { order: 3; width: 100%; overflow-x: auto; } h1.big { font-size: 38px; } .panel { padding: 10px 20px 24px; } }
+  main { max-width: 1040px; }
+  .topbar { padding-left: max(24px, calc((100% - 1040px) / 2 + 24px)); padding-right: max(24px, calc((100% - 1040px) / 2 + 24px)); }
+  .panel > p, .page-head .lead { max-width: 760px; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 48px; align-items: center; padding: 64px 0 40px; }
+  .hero .mock { margin: 0; }
+  .hero h1.big { font-size: 50px; }
+  .hero .lead { font-size: 18.5px; }
+  .eyebrow { display: flex; align-items: center; gap: 12px; }
+  .eyebrow img { width: 40px; height: 40px; border-radius: 9px; box-shadow: 0 0 0 1px rgba(155,107,223,.5); }
+  .hero-mascot { display: none; }
+  .page-head { padding: 72px 0 24px; }
+  .mock { box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+  @media (max-width: 900px) { .hero { grid-template-columns: 1fr; gap: 28px; padding-top: 36px; } .hero h1.big { font-size: 38px; } }
 </style>
 <script>
 (() => {
@@ -184,6 +197,7 @@
   const button = document.getElementById('yz-motion')
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
   let paused = reduce.matches
+  let horizon = 0.22
   let t0 = performance.now(), frozen = 0
   const dpr = () => Math.min(devicePixelRatio || 1, 1.5)
 
@@ -206,8 +220,9 @@
           c = mix(vec3(0.17, 0.07, 0.25), ink, pow(h, 0.55));
           // The sun sits to the right on wide screens, so the left-aligned headline stays readable.
           float sx = r.x > 1100.0 ? 0.78 : 0.5;
-          // Sized by the width, so a tall page doesn't get a giant sun.
-          vec2 q = (gl_FragCoord.xy - vec2(sx * r.x, hz * r.y + 0.11 * r.x)) / (0.55 * r.x);
+          // Sized by the width and the sky's height, so it fits above the horizon on every page.
+          float k = min(0.55 * r.x, 1.1 * (1.0 - hz) * r.y);
+          vec2 q = (gl_FragCoord.xy - vec2(sx * r.x, hz * r.y + 0.2 * k)) / k;
           float d = length(q);
           float sun = smoothstep(0.30, 0.295, d);
           if (q.y < 0.08) { float k = fract(q.y * 16.0 + t * 0.12); sun *= step(0.15 + (0.08 - q.y) * 2.2, k); }
@@ -236,13 +251,14 @@
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
       const at = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0)
       const ur = gl.getUniformLocation(prog, 'r'), ut = gl.getUniformLocation(prog, 't'), uh = gl.getUniformLocation(prog, 'hz')
-      draw = time => { gl.viewport(0, 0, grid.width, grid.height); gl.uniform2f(ur, grid.width, grid.height); gl.uniform1f(ut, time); gl.uniform1f(uh, 0.22); gl.drawArrays(gl.TRIANGLES, 0, 3) }
+      draw = time => { gl.viewport(0, 0, grid.width, grid.height); gl.uniform2f(ur, grid.width, grid.height); gl.uniform1f(ut, time); gl.uniform1f(uh, horizon); gl.drawArrays(gl.TRIANGLES, 0, 3) }
     }
   }
 
   function size() {
     const header = document.querySelector('header, .hero, .page-head')
-    if (header) { const h = Math.round(header.getBoundingClientRect().bottom + scrollY + 60); grid.style.height = h + 'px' }
+    // The horizon sits just under the page's opening block, with the floor below it.
+    if (header) { const top = header.getBoundingClientRect().bottom + scrollY + 24, floor = 200; grid.style.height = Math.round(top + floor) + 'px'; horizon = floor / (top + floor) }
     grid.width = Math.round(grid.clientWidth * dpr()); grid.height = Math.round(grid.clientHeight * dpr())
     frame(performance.now(), true)
   }
@@ -278,13 +294,14 @@
 <main>
 
 <section class="hero">
-  <img class="hero-mascot" src="sticker.png" alt="yatsude mascot: a ninja octopus">
-  <p class="label">for engineers who run coding agents every day</p>
+  <div class="hero-text">
+  <p class="label eyebrow"><img src="icon.png" alt="">for engineers who run coding agents</p>
   <h1 class="big">Your daily loops,<br>run by agents.<br><span class="accent">More arms, same pair of eyes.</span></h1>
-  <p class="lead">yatsude is a set of Claude Code skills. Each one does one job: check a claim, review a merge request, hand a fix to a worker, check it in a browser. <strong>Flows</strong> chain them into the loops you run every day: the bug queue, MR reviews, the backlog, the night shift. A plain-text <strong>charter</strong> says what the agent may do alone. Nothing is pushed, merged or posted under your name without your word or your charter's.</p>
-  <p class="cta-row"><a class="button primary" href="install.html">Install</a><a class="button" href="how-it-works.html">See how it works →</a></p>
+  <p class="lead">yatsude turns the loops you run every day into commands: the bug queue, MR reviews, the backlog, the night shift. Agents do the work, a fresh agent checks every claim, and anything that leaves your machine waits for your word or your charter.</p>
+  <p class="cta-row"><a class="button primary" href="install.html">Install</a><a class="button" href="how-it-works.html">How it works →</a></p>
+  </div>
   <div class="mock" aria-label="Illustration: a bug going through the support flow" data-state="0">
-    <div class="mock-top"><b>/support</b><span class="mute">BUG-412 · login button does nothing</span><em class="pill"></em></div>
+    <div class="mock-top"><b>/support</b><span class="mute">BUG-412 · login does nothing</span><em class="pill"></em></div>
     <ol>
       <li class="agent">Qualify the bug</li>
       <li class="you">You OK the order</li>
@@ -298,32 +315,33 @@
 </section>
 
 <section class="panel">
-  <p class="label">the idea</p>
-  <h2>Three parts, and you can see all of them.</h2>
+  <p class="label">01 · what's inside</p>
+  <h2>Units, flows and a charter.</h2>
+  <p>Three pieces, each one a plain Markdown file you can read and change.</p>
   <div class="trio">
-    <a href="units.html"><small>units</small><strong>One job each</strong><span>Check a claim, review one MR, hand work to a worker, check a fix in a browser. Small skills that also work on their own.</span><em>See the units →</em></a>
-    <a href="flows.html"><small>flows</small><strong>Your loops, as commands</strong><span>A flow puts units in order and marks where it stops for you. It holds no logic of its own, and you can write your own.</span><em>See the flows →</em></a>
-    <a href="how-it-works.html#charter"><small>charter</small><strong>Who may do what</strong><span>One plain-text file says what the agent may do alone, must ask first, or must never do. Per repo, or just for tonight.</span><em>Read about the charter →</em></a>
+    <a href="units.html"><small>units</small><strong>Skills that do one job</strong><span>Check a claim, review one MR, hand a fix to a worker, check it in a browser. Each one also works on its own.</span><em>19 units →</em></a>
+    <a href="flows.html"><small>flows</small><strong>Your loops, as commands</strong><span>A flow lists units in order and marks where it stops for you. Five ship with yatsude; yours is one more file.</span><em>5 flows →</em></a>
+    <a href="how-it-works.html#charter"><small>charter</small><strong>Your permissions, in one file</strong><span>What the agent may do alone, must ask first, or must never do. Per repo, per epic, or just for tonight.</span><em>How the charter works →</em></a>
   </div>
 </section>
 
 <section class="panel" id="rules">
-  <p class="label">the rules it keeps</p>
+  <p class="label">02 · the rules it keeps</p>
   <h2>Proof, not promises.</h2>
-  <p>An agent saying "fixed" is not proof. These rules are why the MR you get is worth reading.</p>
+  <p>An agent saying "fixed" proves nothing. Every flow keeps these rules, and they are why the MR you get is worth reading.</p>
   <div class="rules">
-    <div><strong>Claims get a second look</strong><span>"The cause is this line", "the reviewer found nothing": a fresh agent that sees only the claim and its evidence checks it.</span></div>
-    <div><strong>Red, then green</strong><span>A fix ships only when the bug shows on the old code and is gone on the new, with the raw output to prove it.</span></div>
+    <div><strong>Claims are checked</strong><span>"This line causes the bug." "The review found nothing." A fresh agent that sees only the claim and its evidence checks it.</span></div>
+    <div><strong>Red, then green</strong><span>A fix ships only when the bug shows on the old code and is gone on the new. The raw output goes in the MR.</span></div>
     <div><strong>Your charter decides</strong><span>One plain-text file says, per repo or per night, what the agent may do alone, must ask first, or must never do.</span></div>
-    <div><strong>Nothing goes out in your name</strong><span>Comments, MR texts and posts are shown to you first. You approve the exact text.</span></div>
+    <div><strong>Nothing posts as you</strong><span>Comments, MR descriptions and messages under your name are shown to you first, word for word.</span></div>
     <div><strong>Stuck means it stops</strong><span>Three review rounds without a pass, a cause that doesn't hold, a check it can't run: it stops and tells you why.</span></div>
-    <div><strong>It survives a /clear</strong><span>Every run keeps its files in one folder and a handoff, so the next session picks up where this one left off.</span></div>
+    <div><strong>It survives a /clear</strong><span>Each run keeps its files in one folder, with a handoff. The next session picks up where this one stopped.</span></div>
   </div>
 </section>
 
 <section class="closing">
-  <h2>Start with something that only reads.</h2>
-  <p><code>/backlog &lt;epic&gt;</code> reads your tickets and the code, and proposes what to close and what to do next. It changes nothing until you approve.</p>
+  <h2>Start with a flow that only reads.</h2>
+  <p><code>/backlog &lt;epic&gt;</code> reads your tickets and the code, then proposes what to close and what comes next. Nothing changes until you approve.</p>
   <p class="cta-row"><a class="button primary" href="install.html">Install yatsude</a></p>
 </section>
 <script>
