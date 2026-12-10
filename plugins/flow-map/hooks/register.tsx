@@ -11,6 +11,7 @@ const SKIP = new Set(['node_modules', '.git', 'dist', 'build'])
 const VIOLET = '#9B6BDF'
 const AMBER = '#F2A541'
 const TEAL = '#2EC4B6'
+const PINK = '#F273BF'
 
 /** The mascot, block style: a masked ninja octopus, eyes open, blushing, with eight hands. Drawn when the pane has room. */
 const OCTOPUS = [
@@ -90,16 +91,32 @@ export const register: Register = (on, options) => {
   on('session.start', async ($, e, next) => {
     const result = await next(e)
     await $.command.register({
-      name: 'flow-map',
+      name: 'yatsude',
       description: 'Open the yatsude panel: your flows and units; click one to put it in the prompt',
       argumentHint: '[reload]',
     })
     await scan($, sources, slotsFile).catch(() => undefined)
-    if (options.openOnStart !== false) void $.ui.open({ id: PANE, title: TITLE }).catch(() => undefined)
+    if (options.openOnStart === true) void $.ui.open({ id: PANE, title: TITLE }).catch(() => undefined)
     return result
   })
 
-  on('command.run', { command: 'flow-map' }, async ($, e) => {
+  on('ui.render', { component: 'SessionMode' }, async ($, e, next) => {
+    if (options.footerButton === false) return next(e)
+    const { Box, Button, Text } = $.ui.resolve(e)
+    const modes = await next(e)
+    return (
+      <Box gap={1}>
+        {modes}
+        <Button key="yatsude-open" label="yatsude" plain onPress={() => void $.ui.open({ id: PANE, title: TITLE, focus: true }).catch(() => undefined)}>
+          <Text color={PINK} bold>
+            {'🐙 yatsude'}
+          </Text>
+        </Button>
+      </Box>
+    )
+  })
+
+  on('command.run', { command: 'yatsude' }, async ($, e) => {
     const { count, errors } = await scan($, sources, slotsFile)
     const isReload = String(e.args ?? '').trim() === 'reload'
     if (!isReload) await $.ui.open({ id: PANE, title: TITLE, focus: true }).catch(() => undefined)
@@ -151,7 +168,7 @@ export const register: Register = (on, options) => {
           {header}
           <Text dimColor>{fit('No flows or units found.')}</Text>
           <Text dimColor>{fit(`Reading: ${sources.join(', ')}`)}</Text>
-          <Text dimColor>{fit('Change the folders in /config, then /flow-map reload.')}</Text>
+          <Text dimColor>{fit('Change the folders in /config, then /yatsude reload.')}</Text>
           {errors.slice(0, 3).map(line => (
             <Text key={line} color="red">
               {fit(line)}
