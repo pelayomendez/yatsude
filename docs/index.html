@@ -121,6 +121,26 @@
   .rules div { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: rgba(13,11,22,.9); border: 1px solid #3a2f55; border-left: 3px solid #4FB477; border-radius: 3px; }
   .rules span { font-size: 15px; line-height: 1.45; color: #d9d4e6; }
   @media (max-width: 600px) { .big { font-size: 34px; } .timeline li { grid-template-columns: 1fr; } .timeline small { grid-row: auto; } .install-line { flex-direction: column; } .install-line pre { border-radius: 6px 6px 0 0; } .copy { padding: 12px; border-radius: 0 0 6px 6px; } }
+  .toc { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; margin: 0 -24px; padding: 10px 12px; background: rgba(13,11,22,.86); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid rgba(155,107,223,.3); font: 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .toc a { color: #d9d4e6; text-decoration: none; padding: 7px 10px; border-radius: 3px; }
+  .toc a:hover, .toc a:focus-visible { color: #FFF4E0; background: rgba(155,107,223,.22); }
+  .toc a.primary { background: var(--accent); color: #0d0b16; font-weight: 700; }
+  section[id], h2[id] { scroll-margin-top: 64px; }
+  .unit-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; margin-top: 14px; }
+  .ugroup { padding: 4px 14px 10px; background: rgba(13,11,22,.9); border: 1px solid #3a2f55; border-radius: 3px; }
+  .ugroup h3 { font: 600 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 1.5px; text-transform: uppercase; color: #2EC4B6; margin: 10px 0 6px; }
+  .ugroup h3 .mute { text-transform: none; letter-spacing: 0; font-weight: 400; }
+  .ugroup ul { list-style: none; margin: 0; padding: 0; }
+  .ugroup li { display: grid; grid-template-columns: 132px 1fr; column-gap: 10px; padding: 6px 0; border-top: 1px solid #2c2c3c; }
+  .ugroup li a { font: 600 13.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; text-decoration: none; }
+  .ugroup li a:hover { text-decoration: underline; }
+  .ugroup li span { font-size: 14.5px; line-height: 1.45; }
+  .ugroup li em { grid-column: 2; font-style: normal; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+  .ugroup li i { font: 11px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; font-style: normal; padding: 0 6px; border: 1px solid #3a2f55; border-radius: 2px; color: #a9a6b8; }
+  .ugroup li i.risky { color: #F2A541; border-color: rgba(242,165,65,.5); }
+  #wrong .pick td:last-child { white-space: normal; text-align: left; color: #d9d4e6; }
+  #wrong .pick td:first-child { font-weight: 600; width: 34%; }
+  @media (max-width: 600px) { .unit-groups { grid-template-columns: 1fr; } .ugroup li { grid-template-columns: 1fr; } .ugroup li em { grid-column: 1; } }
 </style>
 <script>
 (() => {
@@ -219,6 +239,9 @@
     <p class="cta"><a class="primary" href="#install">Install</a><a href="https://github.com/pelayomendez/yatsude">GitHub</a></p>
   </header>
 
+<nav class="toc" aria-label="On this page">
+  <a href="#how">How it works</a><a href="#flows">Flows</a><a href="#rules">Rules</a><a href="#units">Units</a><a href="#own">Your flows</a><a href="#wrong">When it fails</a><a href="#install" class="primary">Install</a>
+</nav>
 <section class="hero" id="intro">
   <p class="label">for engineers who run coding agents every day</p>
   <h2 class="big">Your daily loops,<br>run by agents.<br><span class="accent">More arms, same pair of eyes.</span></h2>
@@ -349,26 +372,35 @@
 <section class="panel" id="units">
   <p class="label">04 · units</p>
   <h2>Units: one job each.</h2>
-  <p>The building blocks. The agent reaches for each on its own, inside a flow or outside one. Every unit declares what it does beyond reading; the ones in <span class="amber">amber</span> wait on a stop or on your charter.</p>
-  <div class="carts">
-    <div class="cart"><b>verify-claim</b><span>Checks a claim with a fresh agent</span><em><i class="">spawn</i></em></div>
-    <div class="cart"><b>delegate</b><span>Hands work to a worker agent</span><em><i class="">spawn</i><i class="">write-files</i><i class="">commit</i></em></div>
-    <div class="cart"><b>watch</b><span>Watches a pipeline, MR or deploy</span><em><i class="">spawn</i><i class="">write-files</i></em></div>
-    <div class="cart"><b>handoff</b><span>Writes the file the next session resumes from</span><em><i class="">write-files</i></em></div>
-    <div class="cart"><b>review-change</b><span>Reviews one MR at its current head</span><em><i class="">spawn</i><i class="">write-files</i></em></div>
-    <div class="cart"><b>ui-check</b><span>Checks a fix in a controlled browser</span><em><i class="">browser</i><i class="">spawn</i><i class="">write-files</i></em></div>
-    <div class="cart"><b>qualify</b><span>Checks a bug is ready for an agent</span><em><i class="risky">tracker-write</i><i class="risky">post</i><i class="">browser</i><i class="">write-files</i></em></div>
-    <div class="cart"><b>code-check</b><span>Checks what the code says about tickets</span><em><i class="">write-files</i></em></div>
-    <div class="cart"><b>ticket-pick</b><span>Takes a ready ticket into work</span><em><i class="risky">tracker-write</i></em></div>
-    <div class="cart"><b>tracker-move</b><span>Moves an item on a status board</span><em><i class="risky">tracker-write</i></em></div>
-    <div class="cart"><b>snapshot-backlog</b><span>Reads a backlog into one file</span><em><i class="">write-files</i></em></div>
-    <div class="cart"><b>prune-backlog</b><span>Proposes tickets to close, with evidence</span><em><i class="">write-files</i></em></div>
-    <div class="cart"><b>order-backlog</b><span>Ranks tickets by value and blockers</span><em><i class="">write-files</i></em></div>
-    <div class="cart"><b>check-flow</b><span>Checks a flow file is sound</span><em><i>reads only</i></em></div>
-    <div class="cart"><b>charter</b><span>What the agent may do alone, ask, or never</span><em><i class="">write-files</i></em></div>
-    <div class="cart"><b>reap-procs</b><span>Kills leftover heavy processes</span><em><i class="risky">kill</i><i class="risky">delete</i></em></div>
-    <div class="cart"><b>deps-audit</b><span>Finds dependencies a repo can drop or swap</span><em><i class="">write-files</i><i class="risky">install</i></em></div>
-    <div class="cart"><b>bundle-audit</b><span>Measures what a web app ships and why</span><em><i class="">write-files</i><i class="risky">install</i></em></div>
+  <p>The building blocks, in four groups. The agent reaches for each on its own, inside a flow or outside one. Every unit declares what it does beyond reading; the ones in <span class="amber">amber</span> wait on a stop or on your charter. Click a name to read it.</p>
+  <div class="unit-groups">
+    <div class="ugroup"><h3>Check <span class="mute">· is it true, is it proven</span></h3><ul>
+      <li><a href="https://github.com/pelayomendez/yatsude/blob/main/skills/workflow/verify-claim/SKILL.md">verify-claim</a><span>Checks a claim with a fresh agent</span><em><i>spawn</i></em></li>
+      <li><a href="https://github.com/pelayomendez/yatsude/blob/main/skills/workflow/review-change/SKILL.md">review-change</a><span>Reviews one MR at its current head</span><em><i>spawn</i><i>write-files</i></em></li>
+      <li><a href="https://github.com/pelayomendez/yatsude/blob/main/skills/workflow/ui-check/SKILL.md">ui-check</a><span>Checks a fix in a controlled browser</span><em><i>browser</i><i>spawn</i><i>write-files</i></em></li>
+      <li><a href="https://github.com/pelayomendez/yatsude/blob/main/skills/workflow/evidence/SKILL.md">evidence</a><span>Proves a fix with raw red and green output</span><em><i>spawn</i><i>write-files</i></em></li>
+      <li><a href="https://github.com/pelayomendez/yatsude/blob/main/skills/workflow/code-check/SKILL.md">code-check</a><span>Checks what the code says about tickets</span><em><i>write-files</i></em></li>
+      <li><a href="https://github.com/pelayomendez/yatsude/blob/main/skills/workflow/check-flow/SKILL.md">check-flow</a><span>Checks a flow file is sound</span><em><i>reads only</i></em></li>
+    </ul></div>
+    <div class="ugroup"><h3>Work <span class="mute">· hand it on, take it in</span></h3><ul>
+      <li><a href="https://github.com/pelayomendez/yatsude/blob/main/skills/workflow/delegate/SKILL.md">delegate</a><span>Hands work to a worker agent</span><em><i>spawn</i><i>write-files</i><i>commit</i></em></li>
+      <li><a href="https://github.com/pelayomendez/yatsude/blob/main/skills/workflow/qualify/SKILL.md">qualify</a><span>Checks a bug is ready for an agent</span><em><i class="risky">tracker-write</i><i class="risky">post</i><i>browser</i><i>write-files</i></em></li>
+      <li><a href="https://github.com/pelayomendez/yatsude/blob/main/skills/workflow/ticket-pick/SKILL.md">ticket-pick</a><span>Takes a ready ticket into work</span><em><i class="risky">tracker-write</i></em></li>
+    </ul></div>
+    <div class="ugroup"><h3>Track <span class="mute">· the backlog, the board, the next session</span></h3><ul>
+      <li><a href="https://github.com/pelayomendez/yatsude/blob/main/skills/workflow/snapshot-backlog/SKILL.md">snapshot-backlog</a><span>Reads a backlog into one file</span><em><i>write-files</i></em></li>
+      <li><a href="https://github.com/pelayomendez/yatsude/blob/main/skills/workflow/prune-backlog/SKILL.md">prune-backlog</a><span>Proposes tickets to close, with evidence</span><em><i>write-files</i></em></li>
+      <li><a href="https://github.com/pelayomendez/yatsude/blob/main/skills/workflow/order-backlog/SKILL.md">order-backlog</a><span>Ranks tickets by value and blockers</span><em><i>write-files</i></em></li>
+      <li><a href="https://github.com/pelayomendez/yatsude/blob/main/skills/workflow/tracker-move/SKILL.md">tracker-move</a><span>Moves an item on a status board</span><em><i class="risky">tracker-write</i></em></li>
+      <li><a href="https://github.com/pelayomendez/yatsude/blob/main/skills/workflow/watch/SKILL.md">watch</a><span>Watches a pipeline, MR or deploy</span><em><i>spawn</i><i>write-files</i></em></li>
+      <li><a href="https://github.com/pelayomendez/yatsude/blob/main/skills/workflow/handoff/SKILL.md">handoff</a><span>Writes the file the next session resumes from</span><em><i>write-files</i></em></li>
+    </ul></div>
+    <div class="ugroup"><h3>Guard and upkeep <span class="mute">· permissions and a clean machine</span></h3><ul>
+      <li><a href="https://github.com/pelayomendez/yatsude/blob/main/skills/workflow/charter/SKILL.md">charter</a><span>What the agent may do alone, ask, or never</span><em><i>write-files</i></em></li>
+      <li><a href="https://github.com/pelayomendez/yatsude/blob/main/skills/maintenance/reap-procs/SKILL.md">reap-procs</a><span>Kills leftover heavy processes</span><em><i class="risky">kill</i><i class="risky">delete</i></em></li>
+      <li><a href="https://github.com/pelayomendez/yatsude/blob/main/skills/workflow/deps-audit/SKILL.md">deps-audit</a><span>Finds dependencies a repo can drop or swap</span><em><i>write-files</i><i class="risky">install</i></em></li>
+      <li><a href="https://github.com/pelayomendez/yatsude/blob/main/skills/workflow/bundle-audit/SKILL.md">bundle-audit</a><span>Measures what a web app ships and why</span><em><i>write-files</i><i class="risky">install</i></em></li>
+    </ul></div>
   </div>
 
   <h2>Bring your own skills</h2>
@@ -447,6 +479,21 @@ Steps, in order:
 <strong>Units</strong>
 verify-claim   <span class="mute">Checks an agent's claim with a fresh agent</span>
 review-change  <span class="mute">Reviews one MR at its current head</span></pre>
+</section>
+
+<section class="panel" id="wrong">
+  <p class="label">07 · when something goes wrong</p>
+  <h2>It stops, says why, and moves on.</h2>
+  <p>Every flow says what happens when a step fails. Nothing is presented as passing when it didn't run.</p>
+  <table class="pick">
+    <tr><td>The cause doesn't hold up</td><td>The bug waits with the reason, and the next one starts. Nothing on the ticket has changed.</td></tr>
+    <tr><td>Review keeps finding problems</td><td>Back to the worker, up to three rounds. Then it stops and asks you.</td></tr>
+    <tr><td>A unit needs you</td><td>It asks at once if you are there. Otherwise it parks the work with the question and takes the next.</td></tr>
+    <tr><td>The pipeline fails</td><td>A failure the change caused goes back to the fix. Anything else is retried once, then parked with the job link.</td></tr>
+    <tr><td>Green locally, red on the test environment</td><td>It doesn't touch the code: both reports side by side, and a question for you.</td></tr>
+    <tr><td>A check couldn't run</td><td>The report says so. An unrun test is never shown as passing.</td></tr>
+    <tr><td>The session ends mid-run</td><td>The handoff and the run folder are enough. A new session reads them and goes on.</td></tr>
+  </table>
 </section>
 
 <section class="panel" id="start">
