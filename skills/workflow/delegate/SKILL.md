@@ -31,7 +31,7 @@ Write `<run>/brief.md` from [references/brief.md](references/brief.md). It has s
 3. **Done when**: a check it can run itself, and the last thing it does (commit, report file, final line).
 4. **Domain rules**: the product and domain rules that bind this work, copied in full. Without them a worker invents behaviour.
 5. **Permissions**: only the charter lines that fit the worker's own job, quoted. Never pass on the session's grants (merge, post, release): the worker doesn't get them by being launched.
-6. **Standing forbids**, always, word for word from the template: no software installs, and no install through a symlinked `node_modules`; no `pkill` or `killall`; kill only processes it started, by PID; delete only directories it created; no attribution trailers; no force-push; no push, MR/PR, merge, comments or tracker writes. A caller may lift one of the last only explicitly, naming it in the brief.
+6. **Standing rules**, always, word for word from the [brief template](references/brief.md): a headless worker has nobody to ask, so its limits travel with it. A caller may lift the push, MR, merge, comment or tracker forbid only explicitly, naming it in the brief.
 
 Everything the worker needs goes in the file. A root cause belongs there with its file:line, not "see the ticket".
 
@@ -83,4 +83,4 @@ Leave out the slot part when the job fills no slot. `<where>` is what the worker
 
 ## Output
 
-The run folder, the record line, and where the claim will land. Hand that claim to `verify-claim` before presenting it as done.
+The run folder, the record line, and where the claim will land. Before acting on that claim unattended (merging, closing, dropping work) with no gate that already tested it, hand it to `verify-claim`.

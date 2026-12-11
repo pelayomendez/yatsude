@@ -24,16 +24,15 @@ Start from the `delegate` unit's brief template, which carries the goal, scope, 
 
 ```markdown
 - Use the repo's Node version (`nvm use`, or the repo's own tool).
-- Run the configured implementer, then the configured reviewer, as sub-agents in the foreground. Tests use mocks only.
+- Run the configured implementer. Tests use mocks only. The session reviews the result independently afterwards, so don't run a reviewer here.
 - Before each commit:
   - <type check>
   - <scoped tests, with `--root "$PWD"` (with vitest, never `--pool=threads`)>
   - <cycle check>
   - <lint on the changed files>
-  Kill any test run YOU started, by its PID.
 - A dev server from this worktree runs on :<port>; don't stop it.
 - No push, no MR, no tracker.
-- Last action: commit `<type>(<KEY>): <message>`, a short report (hash, <the ticket-specific points with file:line>, test counts, reviewer findings, open questions), then a final line `WORKER_EXIT 0`.
+- Last action: commit `<type>(<KEY>): <message>`, a short report (hash, <the ticket-specific points with file:line>, test counts, open questions), then a final line `WORKER_EXIT 0`.
 ```
 
 ## Notes

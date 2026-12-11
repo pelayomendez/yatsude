@@ -29,12 +29,12 @@ It changes the ticket's status, assignee, sprint and points, nothing else. Movin
    - It lost its ready labels, or a comment since then asks a question nobody answered.
    - A link says it is blocked by an open ticket.
 3. **Size it if it has no points** and no points value was given. Propose a size with one line of reasoning (the files the fix touches, the tests it needs) and stop with `needs-you <size and reason>`. Never invent an estimate silently.
-4. **Write**, in this order, after checking the charter (run the `/charter` skill) for tracker writes in this scope:
+4. **Write**, after checking the charter for tracker writes in this scope. Transition last: some workflows refuse In Progress without an assignee or sprint.
    1. assignee: the user
    2. sprint: the current one, if it has none
    3. points, from the points value
    4. transition to In Progress
-5. **Read it back** and confirm every field took. Some trackers drop fields silently on a bulk or JSON edit.
+5. **Read it back** when the fields went in a bulk or JSON edit, which some trackers drop silently, and confirm every field took.
 
 ## Rules
 

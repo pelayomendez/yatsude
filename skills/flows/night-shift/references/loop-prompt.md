@@ -14,8 +14,8 @@ Tonight's decisions:
 Each tick:
 1. Ticket. Is a worker or subagent running? Check its pid, and whether its wait has returned.
    - Worker exited: verify, then review, then smoke, in that order, never two suites at once.
-   - Gates done: verify-claim on the worker's claim, then a fix worker, or push → MR (only if authorized) → watch CI on the full SHA → merge (only if authorized) → fast-forward the worktree → tracker Done.
-   - Nothing running: the next ticket in the queue. Confirm its cause with verify-claim, tracker In Progress, then delegate.
+   - Gates done: blocking findings get a fix worker (at most 3 rounds), otherwise push → MR (only if authorized) → watch CI on the full SHA → merge (only if authorized) → fast-forward the worktree → tracker Done.
+   - Nothing running: the next ticket in the queue. Confirm its cause with verify-claim unless qualify already did, tracker In Progress, then delegate.
    Never start a worker while a smoke is running.
 2. Watches: read <tasks>/watches.md and act on what changed. Re-arm any watch that died. A watch never starts work by itself.
 3. Open MRs in the watched repos: review each head SHA not in reviewed-mrs.json, in a read-only subagent, into <tasks>/backend-reviews/<repo>-<iid>.md; add it to reviewed-mrs.json only once that report exists. Never post.

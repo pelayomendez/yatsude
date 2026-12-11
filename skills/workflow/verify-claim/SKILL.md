@@ -1,12 +1,14 @@
 ---
 name: verify-claim
-description: "Check an agent's claim with a fresh subagent that sees only the claim and its evidence, never the conversation that produced it. Use before presenting a claim as fact (\"this ticket is already done\", \"the worker fixed it\", \"the pipeline is green\", \"A blocks B\"), when another skill says to verify a claim, or when the user asks to double-check something an agent concluded."
+description: "Check an agent's claim with a fresh subagent that sees only the claim and its evidence, never the conversation that produced it. Use when a claim (\"this ticket is already done\", \"the worker fixed it\", \"A blocks B\") is about to drive something hard to undo or unattended, such as closing a ticket, dropping work or merging, and no other check has already tested it; when another skill says to verify a claim; or when the user asks to double-check something an agent concluded."
 summary: "Checks a claim with a fresh agent"
 ---
 
 # Verify a claim
 
 The agent that reached a conclusion is the worst one to check it: it already believes it, and it reads its own evidence the way it meant it. A **fresh** subagent, given only the claim and where to look, has no stake in the answer.
+
+A fresh subagent costs a full context, so spend it where a wrong claim would act unseen: a close, a drop or a merge nobody will look at first. A claim that a review, a test run or the user is about to judge anyway doesn't need it.
 
 ## Input
 

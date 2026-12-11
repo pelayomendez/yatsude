@@ -62,13 +62,13 @@ One file per installation, named in the argument. Ask once for anything missing 
 
 Then, per bug:
 
-**3. Confirm the cause**, before anything moves. Pass to `verify-claim` the claim "the bug happens, caused by <file:line>", the qualify evidence, and what would refute it (the code path no longer exists, the logs show another cause, the behaviour is intended). **Holds**: go on. **Partial**: go on only if the confirmed part is the part the ticket asks to fix; otherwise treat it as unclear. **Fails** or **unclear**: put the bug in the board's waiting section with the reason, and take the next. Nothing on the ticket has changed yet, so there is nothing to undo.
+**3. Confirm the cause**, before anything moves, only when the qualify evidence may be stale: qualified in an earlier run, or the code it points at changed since. Fresh qualify evidence already showed the cause in the code, logs or a reproduction, and step 7 reproduces the bug again on the base. When needed, pass to `verify-claim` the claim "the bug happens, caused by <file:line>", the qualify evidence, and what would refute it (the code path no longer exists, the logs show another cause, the behaviour is intended). **Holds**: go on. **Partial**: go on only if the confirmed part is the part the ticket asks to fix; otherwise treat it as unclear. **Fails** or **unclear**: put the bug in the board's waiting section with the reason, and take the next. Nothing on the ticket has changed yet, so there is nothing to undo.
 
 **4. Pick.** `ticket-pick`, then `tracker-move` to In progress.
 
 **5. Fix.** `delegate` the `implement` slot in a fresh worktree from the base branch, test-first, committing at the end. Its brief carries the ticket text, the qualify evidence and fix hint, and the load limits, and asks for raw output in the report: the test failing on the base and passing on the head, not "tests pass".
 
-**6. Review.** `delegate` a fresh reviewer that runs `review-change` (the `review` slot) over the new commits, running the guard tests, into `REVIEW-<KEY>.md`. Blocking findings go back to an implementer (step 5) with the report. Cap at three rounds; after that, **Stop and ask**.
+**6. Review.** Run `review-change` (the `review` slot) over the new commits in a context that didn't write them, so the reviewer is not the author (through `delegate` when the implementer ran in this session), running the guard tests, into `REVIEW-<KEY>.md`. Blocking findings go back to an implementer (step 5) with the report. Cap at three rounds; after that, **Stop and ask**.
 
 **7. Check locally.** Write `check-<KEY>.md` from the ticket's expected vs actual, then `ui-check` local on the `base` build (red: the bug must show) and on the `head` (green). A head fail goes back to step 5 with the report; a base run that doesn't reproduce gets the check rewritten once, then stands as a gap. Then `evidence` for the head, into `EVIDENCE-<KEY>-<short sha>.md`. A missing test part goes back to step 5, naming the output to bring.
 

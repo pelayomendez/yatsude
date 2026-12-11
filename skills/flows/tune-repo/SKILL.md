@@ -62,7 +62,7 @@ Each run gets one folder, `<run>` = `<tasks>/tune/<repo>-<short sha>/`: the area
   - The `retro` worker also gets read access to the agent's session logs: launch it with `--add-dir <sessions folder>` (for Claude Code, `~/.claude/projects`).
 - Log one line per launch, exit and retry in the handoff. When every area is collected or failed, go to step 5.
 
-**5. Rank and check.** From the area files, rank every finding across areas by value (high, medium or low, from its area) against effort (S, M or L), and take the top 5. Pass the top 5 and every finding marked high value to `verify-claim`, each as "<finding> at <evidence>", with what would refute it. A refuted top finding drops out of the top 5, stays in its area with the refutation, and the next one moves up. Mark each checked finding ✓; every other one is `?` (unverified).
+**5. Rank and check.** From the area files, rank every finding across areas by value (high, medium or low, from its area) against effort (S, M or L), and take the top 5. Pass the top 5 to `verify-claim`, each as "<finding> at <evidence>", with what would refute it. A refuted top finding drops out of the top 5, stays in its area with the refutation, and the next one moves up. Mark each checked finding ✓; every other one is `?` (unverified).
 
 **6. Write the report**, `<run>/TUNE-<repo>-<short sha>.md`. It stands alone: no comparison with earlier runs.
 

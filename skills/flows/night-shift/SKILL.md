@@ -10,7 +10,7 @@ argument-hint: "[until HH:MM]"
 
 `/night-shift` runs a ticket queue while you are away. Everything is decided before you leave (the **decision round**), everything that happens goes into the night's handoff, and the morning report sits at the top of it.
 
-The session **decides and reports**. Workers and subagents do the heavy work; the session never commits and never runs a test suite inline. It is a flow: each step below is a unit that also works alone, and this file only sets their order, where the run stops, and what to do when a step fails.
+The session **decides and reports**. Workers do the heavy work and the session never commits. It runs long jobs (test suites, builds) in the background or hands them off rather than inline, so its context lasts the night and two suites never compete for the machine. It is a flow: each step below is a unit that also works alone, and this file only sets their order, where the run stops, and what to do when a step fails.
 
 ## Units
 
@@ -78,15 +78,14 @@ Fill these in once, at the start of the decision round, and keep them in the han
 
 One ticket at a time per repo, in queue order. A ticket is done when it is merged (or ready to merge, if merging isn't authorized), the tracker matches, and the handoff has a line for every step.
 
-1. **Confirm the cause.** For a bug, pass "the bug happens, caused by <file:line>" to `verify-claim`, with the browser, the network log or the dev environment's data as evidence. **Fails** (already fixed, or the cause lives in another team's service): drop the ticket and tell the user in the report.
+1. **Confirm the cause**, for a bug that `qualify` hasn't already confirmed against the current code: pass "the bug happens, caused by <file:line>" to `verify-claim`, with the browser, the network log or the dev environment's data as evidence. A worker launched on a bug that's already fixed, or whose cause is another team's, wastes a night slot. **Fails**: drop the ticket and tell the user in the report.
 2. **Tracker**: In Progress, assigned to the user, with a sprint and points.
 3. **Launch** the `implement` slot with `delegate`, run folder `<tasks>/<KEY>/`, starting from its brief template plus the ticket sections in [references/worker-brief.md](references/worker-brief.md). Wait on the PID as `delegate` describes.
-4. **Gates**, each a read-only subagent through `delegate`, each writing a report file, in this order and never two test suites at once:
-   - **Verify**: the configured gate commands, scoped with `--root <worktree>`, after the worker's own suite has finished, into `VERIFY-<KEY>.md`.
-   - **Review**: `review-change` (the `review` slot) over the new commits, into `REVIEW-<KEY>.md`. It reads code only.
+4. **Gates**, each writing a report file, in this order and never two test suites at once:
+   - **Verify**: the configured gate commands, scoped with `--root <worktree>`, run as a background command after the worker's own suite has finished, output into `VERIFY-<KEY>.md`.
+   - **Review**: `review-change` (the `review` slot) over the new commits, in a fresh read-only context so the reviewer is not the author, into `REVIEW-<KEY>.md`. It reads code only. This is the one independent review an unattended merge gets.
    - **Smoke**: `ui-check` locally (the `browser-check` slot), in the controlled browser, into `SMOKE-<KEY>.md` and `smoke/`. Test project only; it restores the project to its starting state and removes what it created; it never prints or extracts tokens; if another driver holds the tab, it stops and reports.
-   Then pass the worker's claim ("<KEY> is fixed at <sha>") with the three reports to `verify-claim`.
-5. **Fix round** on blocking findings: a new `implement` worker through `delegate` (new commits, `fix-brief.md`), then all three gates again: verify, review and smoke.
+5. **Fix round** on blocking findings: a new `implement` worker through `delegate` (new commits, `fix-brief.md`), then the three gates again on the new head. At most 3 rounds; a ticket still blocked after that is left for the morning with its findings.
 6. **Push and open the MR**, only under tonight's push grant; without it, log the branch as ready and take the next ticket. Fast-forward push only. Put the ticket list in the MR description. Tracker to In Review.
 7. **CI** with `watch`, keyed on the full head SHA, until a terminal state.
 8. **Merge** only under tonight's grant and with all three gates passed on that SHA: `glab mr merge <iid> --sha <full sha>` (or the host's equivalent).
@@ -141,7 +140,7 @@ When the user is back, or the queue is empty, put `## Morning report` at the top
 
 Then write a second, separate report, `<tasks>/NEXT-DAY-PLAN-<date>.md`, and give it to the user as its own message, so it can be shared with other teams and used to plan the day:
 
-- **Tracker check**: a subagent audits every ticket touched in the last 24 hours (status matches reality, assignee, sprint, points). It fixes only a missing assignee, sprint or points, reports the rest, and never comments.
+- **Tracker check**: audit every ticket touched in the last 24 hours (status matches reality, assignee, sprint, points). It fixes only a missing assignee, sprint or points, reports the rest, and never comments.
 - **Asks per team**: one bullet per thing another team must do to unblock our progress, with its ticket or MR and why it blocks.
 - **Queue for today**: the next tickets in order, what each waits on, and which product questions come first.
 

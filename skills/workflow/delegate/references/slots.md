@@ -46,31 +46,27 @@ The skill in a slot answers in its own words. The caller turns the answer into t
 
 ### The audit slots: tests, architecture, deps, bundle, retro
 
-One shared contract, used by `/tune-repo`; each slot audits one area of one repo at one SHA. Full text and the default methods: [tune-repo's areas](../../../flows/tune-repo/references/areas.md).
-
-- **Gets**: the repo and SHA, a throwaway worktree, the repo's own rules, the load limits, the area file to write.
-- **Gives back**: the area file: what ran, the area's baseline numbers, every finding ranked with an id, evidence, value, effort and a suggested action. The last line of the worker's log is `WORKER_EXIT 0`, or `failed <reason>`.
-- **Never**: commit, push, open an MR or PR, comment, write to the tracker, install anything globally, change anything outside the worktree.
+Used by `/tune-repo`; each audits one area of one repo at one SHA, under one shared contract (gets, gives back, never) kept in [tune-repo's areas](../../../flows/tune-repo/references/areas.md). Each slot's default:
 
 ### tests
 
-The audit contract above. **Default**: the tests method in tune-repo's areas.
+The tests method in tune-repo's areas.
 
 ### architecture
 
-The audit contract above. **Default**: the architecture method in tune-repo's areas.
+The architecture method in tune-repo's areas.
 
 ### deps
 
-The audit contract above. **Default**: `deps-audit`.
+`deps-audit`.
 
 ### bundle
 
-The audit contract above. **Default**: `bundle-audit`.
+`bundle-audit`.
 
 ### retro
 
-The audit contract above. **Default**: the retro method in tune-repo's areas.
+The retro method in tune-repo's areas.
 
 ## How delegate fills a slot
 
