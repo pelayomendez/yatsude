@@ -109,7 +109,7 @@ Small units that each do one job, and flows that chain them. A unit works on its
 | --- | --- | --- |
 | [`/backlog <scope>`](./skills/flows/backlog/SKILL.md) | snapshot-backlog → code-check → prune-backlog → verify-claim → your OK → order-backlog | A cleaner backlog, closed only on checked evidence, and a ranked queue with one reason per ticket. |
 | [`/night-shift`](./skills/flows/night-shift/SKILL.md) | your decisions → charter → watch → each ticket: delegate → verify, review, smoke and evidence gates → merge if granted → handoff | An unattended overnight run through worker, checks, MR and merge, ending in a morning report and a plan for the day. |
-| [`/support <config>`](./skills/flows/support/SKILL.md) | qualify → code-check → your OK → each bug: verify-claim → ticket-pick → delegate (fix, review) → ui-check on base and head → evidence → watch → merge on your OK or a charter grant → ui-check on the test environment → close | A bug queue worked from report to released, one bug at a time, with the status board updated at every step and raw red/green proof per fix. |
+| [`/support <config>`](./skills/flows/support/SKILL.md) | qualify → code-check → your OK → each bug: verify-claim if qualify is stale → ticket-pick → delegate (fix, review) → ui-check on base and head → evidence → watch → merge on your OK or a charter grant → ui-check on the test environment → close | A bug queue worked from report to released, one bug at a time, with the status board updated at every step and raw red/green proof per fix. |
 | [`/mr-review <config>`](./skills/flows/mr-review/SKILL.md) | list open MRs → review-change → evidence → you validate each MR (verify-claim only on unattended `/loop` passes) → yours: fix and push on your word, merge on your word, check on the test environment, close · theirs: comments on your OK | Every open MR reviewed at its current head, and a decision card per MR. Nothing merged or posted without you. |
 | [`/tune-repo <repo> [areas]`](./skills/flows/tune-repo/SKILL.md) | charter → reap-procs → one worker per area (tests, architecture, deps, bundle, retro) through delegate → verify-claim on the top findings → morning handoff | One ranked report on a repo's tests, architecture, dependencies, bundle and recent agent sessions, audited overnight. Changes no code; you grill it and decide each item. |
 
@@ -260,7 +260,7 @@ npm run list     # show everything, by how it starts
 
 ### 0.24: fewer checks on checks
 
-Versions 0.24.0 and 0.24.1 remove second checks that cost more than they caught. The source is Anthropic's [Unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses/) (Lance Martin, 8 December 2026). On a support-desk benchmark:
+Version 0.24.0 removes second checks that repeated a check already made; 0.24.1 adds one gate, `evidence`, to unattended merges, so the cuts don't leave them unchecked. These weren't measured on yatsude. The source is Anthropic's [Unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses/) (Lance Martin, 8 December 2026). On a support-desk benchmark:
 
 | Pattern | Cost per ticket | Accuracy |
 | --- | --- | --- |
@@ -273,7 +273,7 @@ Versions 0.24.0 and 0.24.1 remove second checks that cost more than they caught.
 The authors call the benchmark a toy and the results illustrative, and planted the eight patterns themselves. The shape matched what the flows were doing, so:
 
 - `verify-claim` runs where a claim drives something hard to undo or unattended (a close, a drop, a merge) and nothing else has tested it, not after every claim.
-- `/night-shift` workers no longer run their own reviewer, and nothing re-checks the gate reports. A merge needs four gates on the head: verify, one independent review, the smoke and `evidence` `proven` (the tests red on the base, green on the head, none loosened). Fix rounds stop at 3, CI rounds included.
+- `/night-shift` workers no longer run their own reviewer, and nothing re-checks the gate reports. A merge needs four gates on the head: verify, one independent review, the smoke and `evidence` `proven` (the tests red on the base, green on the head, no existing test deleted, skipped or loosened). Fix rounds stop at 3, CI rounds included.
 - `/mr-review` checks findings with `verify-claim` only on unattended `/loop` passes; you validate every card anyway.
 - `/support` confirms a cause only when the qualify evidence is stale. `/backlog` verifies only closes without proof in the code, and `/tune-repo` only its top five findings.
 - A rule that repeated across units is stated once, with its reason.
