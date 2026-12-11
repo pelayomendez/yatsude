@@ -328,7 +328,7 @@
       <ol class="steps" aria-label="/support step by step">
         <li class="agent"><small>◉ unit</small><strong>Qualify</strong><code>qualify · code-check</code></li>
         <li class="you"><small>◆ you</small><strong>Pick the bugs</strong><code>you OK the order</code></li>
-        <li class="check"><small>◎ second check</small><strong>Confirm the cause</strong><code>verify-claim</code></li>
+        <li class="check"><small>◎ second check</small><strong>Confirm the cause</strong><code>verify-claim, if qualify is stale</code></li>
         <li class="agent"><small>◉ unit</small><i class="loop" aria-label="loops">↻</i><strong>Fix, test-first</strong><code>delegate</code></li>
         <li class="check"><small>◎ second check</small><i class="loop" aria-label="loops">↻</i><strong>Review</strong><code>review-change, up to 3 rounds</code></li>
         <li class="agent"><small>◉ unit</small><strong>Prove it</strong><code>ui-check red → green · evidence</code></li>
@@ -340,7 +340,7 @@
       <ol class="steps" aria-label="/mr-review step by step">
         <li class="agent"><small>◉ unit</small><strong>List new heads</strong><code>only MRs that changed</code></li>
         <li class="agent"><small>◉ unit</small><strong>Review</strong><code>review-change · evidence</code></li>
-        <li class="check"><small>◎ second check</small><strong>Check the findings</strong><code>verify-claim</code></li>
+        <li class="check"><small>◎ second check</small><strong>Check the findings</strong><code>verify-claim, unattended /loop only</code></li>
         <li class="you"><small>◆ you</small><strong>You decide each MR</strong><code>fix · merge · comment · leave</code></li>
         <li class="agent"><small>◉ unit</small><i class="loop" aria-label="loops">↻</i><strong>Fix yours</strong><code>delegate, back to review</code></li>
         <li class="you"><small>◆ you</small><strong>Push, merge, post</strong><code>only on your word</code></li>
@@ -351,7 +351,7 @@
       <ol class="steps" aria-label="/backlog step by step">
         <li class="agent"><small>◉ unit</small><strong>Snapshot</strong><code>snapshot-backlog · code-check</code></li>
         <li class="agent"><small>◉ unit</small><strong>Propose closes</strong><code>prune-backlog</code></li>
-        <li class="check"><small>◎ second check</small><strong>Check each proposal</strong><code>verify-claim</code></li>
+        <li class="check"><small>◎ second check</small><strong>Check closes without code proof</strong><code>verify-claim</code></li>
         <li class="you"><small>◆ you</small><strong>Approve closes</strong><code>by id, or none</code></li>
         <li class="agent"><small>◉ unit</small><strong>Order</strong><code>order-backlog</code></li>
         <li class="you"><small>◆ you</small><strong>Answer its questions</strong><code>value · deadlines · links</code></li>
@@ -371,9 +371,9 @@
       <ol class="steps" aria-label="/night-shift step by step">
         <li class="you"><small>◆ you</small><strong>The decision round</strong><code>tonight’s grants, in your charter</code></li>
         <li class="agent"><small>◉ unit</small><strong>Preflight</strong><code>reap-procs · watch</code></li>
-        <li class="check"><small>◎ second check</small><strong>Confirm the cause</strong><code>verify-claim</code></li>
+        <li class="check"><small>◎ second check</small><strong>Confirm the cause</strong><code>verify-claim, if qualify hasn’t</code></li>
         <li class="agent"><small>◉ unit</small><i class="loop" aria-label="loops">↻</i><strong>Implement</strong><code>delegate</code></li>
-        <li class="check"><small>◎ second check</small><i class="loop" aria-label="loops">↻</i><strong>Gates</strong><code>review-change · ui-check · verify-claim</code></li>
+        <li class="check"><small>◎ second check</small><i class="loop" aria-label="loops">↻</i><strong>Gates</strong><code>verify · review-change · ui-check · evidence, up to 3 rounds</code></li>
         <li class="agent"><small>◉ unit</small><strong>Push and merge</strong><code>only under tonight’s grant</code></li>
         <li class="done"><small>● you get</small><strong>A morning handoff</strong><code>handoff</code></li>
       </ol>
