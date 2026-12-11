@@ -34,7 +34,7 @@ It never writes code and never opens a branch.
    - The fix needs no product, design or other-team decision. "What should happen" has one answer.
    - The scope fits one MR in one repo.
 4. **End in one place.**
-   - **ready**: add the ready labels. Check the charter first (run the `/charter` skill). A grant for this flow covers it; without one, ask.
+   - **ready**: add the ready labels. Check the charter first. A grant for this flow covers it; without one, ask.
    - **needs you**: one question, short, with what the research found. Collect these for the grilling step below; don't label yet.
    - **waiting**: the decision belongs to someone else (a designer, a backend team, the reporter), or the bug is already covered by other work. Name who and what. Don't label, and don't ask the user to guess.
    - **for a human**: the bug needs hands-on work an agent can't verify: real hardware, a live realtime session, a browser or device the agent has no controlled instance of, timing that only shows up interactively. Say what the human needs to have in front of them. Don't label.

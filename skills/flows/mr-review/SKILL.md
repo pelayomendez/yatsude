@@ -56,9 +56,9 @@ The same file as `/support`, plus a `## Review` section:
 
 **1. List.** Read the open MRs of the configured repos from the forge (a plain read, e.g. `glab mr list` / `gh pr list` with JSON): head SHA, author, pipeline, linked ticket. Keep the ones named in the argument (an `!iid` or a URL), or else every MR whose head differs from the ledger's, plus every MR whose head has no decision yet. Split them into yours and theirs.
 
-**2. Review.** For each new head, `review-change`, then `evidence` for that head from the MR description, the review report and any `UI-<KEY>-*.md` reports (it runs no browser check here). Each missing or stale part is a finding: say which unit produces it. Then pass to `verify-claim` each blocking finding ("<file:line> breaks <what>"), and a `ready` verdict as a claim of its own, each with what would refute it (the line is unreachable, a test covers it, the ticket asks for it). Record the head in the ledger, with no decision yet.
+**2. Review.** For each new head, `review-change`, then `evidence` for that head from the MR description, the review report and any `UI-<KEY>-*.md` reports (it runs no browser check here). Each missing or stale part is a finding: say which unit produces it. `review-change` has already verified its findings, and you judge each card in step 3, so nothing more is checked here. The exception is a `/loop` pass while you are away: there the cards wait unread, so pass each blocking finding ("<file:line> breaks <what>") and a `ready` verdict to `verify-claim`, each with what would refute it (the line is unreachable, a test covers it, the ticket asks for it). Record the head in the ledger, with no decision yet.
 
-**3. Stop: you validate, one MR at a time.** One card per MR: title, ticket, author, head SHA, pipeline, verdict and whether it held up, the evidence table and its verdict, the blocking findings in a line each, the report's path. Yours first, then theirs, oldest first. Wait for your call on each card before the next, and record it in the ledger.
+**3. Stop: you validate, one MR at a time.** One card per MR: title, ticket, author, head SHA, pipeline, verdict (and, after a `/loop` pass, whether it held up), the evidence table and its verdict, the blocking findings in a line each, the report's path. Yours first, then theirs, oldest first. Wait for your call on each card before the next, and record it in the ledger.
 
 **4. Your MRs**, on your call:
 - **Fix**: `delegate` the `implement` slot on the MR's branch with the report. When it ends, show the new commits and the diff. **Push only on your word**, fast-forward only. The new head goes back to step 2.
@@ -77,7 +77,7 @@ The same file as `/support`, plus a `## Review` section:
 
 - **The checkout or the guard tests fail to run**: the report says so, and the card shows it. Don't present an unrun test as passing.
 - **The MR moved while you were deciding** (new head): say so on the card and review the new head before acting.
-- **`verify-claim` fails or is unclear on a verdict or a finding**: show both, and say it is unconfirmed.
+- **`verify-claim` (on a `/loop` pass) fails or is unclear on a verdict or a finding**: show both, and say it is unconfirmed.
 
 ## Rules
 

@@ -10,14 +10,11 @@ Closing everything older than N months cleans the list blindly: the important ti
 
 ## Input
 
-A snapshot from the `snapshot-backlog` skill: `tickets.json` in the newest run folder for the scope. If there isn't one, run that skill first. Optionally `code.json` from `code-check` in the same folder.
+A snapshot from the `snapshot-backlog` skill: `tickets.json` in the newest run folder for the scope. If there isn't one, run that skill first. And `code.json` from `code-check` in the same folder, run the same way when missing.
 
 ## Signals, strongest first
 
-1. **Already done.** A merged MR or commit references the key, or the code already does what the ticket asks. If the run folder has a `code.json` from `code-check`, start from its **done in code** tickets: their evidence is already gathered. A ticket **waiting on a deploy** is proposed as "close once deployed", not closed. Otherwise look for:
-   - `git log --all --oneline --grep '<KEY>'` in each relevant repo
-   - merged MRs or PRs that mention the key (`glab mr list --merged --search '<KEY>'`, `gh pr list --state merged --search '<KEY>'`)
-   - a direct read of the code the ticket describes
+1. **Already done.** A merged MR or commit references the key, or the code already does what the ticket asks. Start from `code.json` (run `code-check` first if the run folder has none): its **done in code** tickets come with their MRs and commits already found. A ticket **waiting on a deploy** is proposed as "close once deployed", not closed. For the rest, a direct read of the code the ticket describes.
 
    Compare the ask with the code the way a drift check would: is anything missing, is a model missing fields, is a value hardcoded where logic was asked for, was it built a different way? If some of it is done, propose **narrowing** the ticket to what is left instead of closing it.
 2. **Duplicate.** A duplicate link, or another ticket asking for the same thing. Cite both.

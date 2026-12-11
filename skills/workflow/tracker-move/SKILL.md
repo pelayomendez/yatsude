@@ -31,7 +31,7 @@ A flow passes these from its config; the unit has no defaults for a particular t
 - **Stamp the board.** If the heading carries a date (`## Tracker (updated <date>)`), set it to today. Take the date from `date`, never from memory.
 - **Write in a format that round-trips.** If the description holds anything markdown would lose (images, mentions, panels), write it back in the format it was read in (HTML), or the edit drops them.
 - **Check after writing.** Re-read the description and confirm the item appears once, in the target section, and that the text above the board is unchanged. If it doesn't, report it. Don't retry blindly over someone else's concurrent edit.
-- **Editing a shared ticket is publishing.** Check the charter (run the `/charter` skill). A standing grant to keep this board current covers it; without one, show the edit and ask.
+- **Editing a shared ticket is publishing.** Check the charter. A standing grant to keep this board current covers it; without one, show the edit and ask.
 
 ## Output
 

@@ -31,7 +31,7 @@ All of them write into one run folder, `backlog-<scope-slug>-<YYYY-MM-DD>/`, so 
 1. **Snapshot.** Run `snapshot-backlog` on the scope.
 2. **Code.** Run `code-check` on the snapshot, which writes `code.json`: what is done in code, in review, stale, or waiting on a deploy. Pruning and ordering read it.
 3. **Prune.** Run `prune-backlog`, which writes `prune.md`.
-4. **Check the proposals.** Pass every proposal to `verify-claim` as claim, evidence and would-refute-it. Then:
+4. **Check the proposals.** Proposals whose evidence comes from `code.json` (a merged MR, a deploy) are already checked against the code, and you approve each one in step 5. Pass to `verify-claim` only the close or merge proposals that rest on anything else (a duplicate, superseded, orphaned or unanswered ticket), as claim, evidence and would-refute-it. Then:
    - **holds**: keep it
    - **partial**: narrow it to the part that held
    - **fails** or **unclear**: move it to open questions
@@ -39,7 +39,7 @@ All of them write into one run folder, `backlog-<scope-slug>-<YYYY-MM-DD>/`, so 
 
    Then check each remaining action with the `charter` skill and drop anything it marks never. Write the verdicts into `prune.md`.
 5. **Stop and ask.** Show the checked proposals and wait for the user to approve by id ("close 2, 5; narrow 7"). Approving nothing is a valid answer.
-6. **Apply** only the approved ids, one visible command per change (below), then re-read the ticket to confirm it. No bulk transitions, no query-wide updates. Note in `prune.md` what was applied and what was left.
+6. **Apply** only the approved ids, one visible command per change (below). No bulk transitions, no query-wide updates. Note in `prune.md` what was applied and what was left.
 7. **Order.** Run `order-backlog` on what is still open, excluding the tickets just closed. It writes `queue.md`, with its questions for the user at the end.
 8. **Stop and ask** those questions in one round: value, missing deadlines, the inferred dependencies. Then run `order-backlog` again with the answers.
 9. **Report.** Write `report.md` with four parts: what was closed or narrowed, the top ready rows of the queue with the critical path, the open MRs with no ticket from `code.json`, and the open questions. Show its summary.
