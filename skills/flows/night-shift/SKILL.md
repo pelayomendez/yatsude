@@ -21,6 +21,7 @@ Steps, in order:
 - `delegate`
 - `review-change`
 - `ui-check`
+- `evidence`
 - `verify-claim`
 
 Throughout:
@@ -29,7 +30,7 @@ Throughout:
 - `watch`
 - `handoff`
 
-All state lives in `<tasks>`: the handoff (`handoff-<start date>.md`, one file for the whole night), the watch list and baselines (`watches.md`, `watch-*.json`), the ledger of reviewed MR heads (`reviewed-mrs.json`), and one run folder per ticket (`<tasks>/<KEY>/`, with the files `delegate` names plus `VERIFY-<KEY>.md`, `REVIEW-<KEY>.md`, `SMOKE-<KEY>.md` and `smoke/`).
+All state lives in `<tasks>`: the handoff (`handoff-<start date>.md`, one file for the whole night), the watch list and baselines (`watches.md`, `watch-*.json`), the ledger of reviewed MR heads (`reviewed-mrs.json`), and one run folder per ticket (`<tasks>/<KEY>/`, with the files `delegate` names plus `VERIFY-<KEY>.md`, `REVIEW-<KEY>.md`, `SMOKE-<KEY>.md`, `smoke/` and `EVIDENCE-<KEY>-<short sha>.md`).
 
 ## Slots
 
@@ -58,7 +59,7 @@ Fill these in once, at the start of the decision round, and keep them in the han
 1. **Read** the newest handoff and the memory index.
 2. **Stop and ask: the decision round.** Ask everything in one round, because once they leave you can't ask:
    - **Push and open MRs** tonight: yes or no, and for which repos. If no, finished tickets stay as local commits on their branch.
-   - **Merge** tonight: yes or no, and for which repos. If yes, an MR merges only when CI is green on its head SHA, the independent review approves and the browser smoke passes. If no, stack commits and leave the MRs for the morning.
+   - **Merge** tonight: yes or no, and for which repos. If yes, an MR merges only when CI is green on its head SHA, the independent review approves, the browser smoke passes and the evidence is `proven`. If no, stack commits and leave the MRs for the morning.
    - **Queue**: the ready rows of the newest `queue.md` from `order-backlog`, if there is one, plus extra tickets (follow-ups, bugs from today's smokes).
    - **Package bumps** allowed tonight, and whether a new release of a shared package may be picked up.
    - **Product calls** a queued ticket depends on. Asking now beats guessing later.
@@ -85,10 +86,11 @@ One ticket at a time per repo, in queue order. A ticket is done when it is merge
    - **Verify**: the configured gate commands, scoped with `--root <worktree>`, run as a background command after the worker's own suite has finished, output into `VERIFY-<KEY>.md`.
    - **Review**: `review-change` (the `review` slot) over the new commits, in a fresh read-only context so the reviewer is not the author, into `REVIEW-<KEY>.md`. It reads code only. This is the one independent review an unattended merge gets.
    - **Smoke**: `ui-check` locally (the `browser-check` slot), in the controlled browser, into `SMOKE-<KEY>.md` and `smoke/`. Test project only; it restores the project to its starting state and removes what it created; it never prints or extracts tokens; if another driver holds the tab, it stops and reports.
-5. **Fix round** on blocking findings: a new `implement` worker through `delegate` (new commits, `fix-brief.md`), then the three gates again on the new head. At most 3 rounds; a ticket still blocked after that is left for the morning with its findings.
+   - **Evidence**: `evidence` for the head, into `EVIDENCE-<KEY>-<short sha>.md`: the ticket's tests failing on the base and passing on the head, as raw output, and no existing test deleted or loosened in the diff. The review reads code; this is the check that the worker didn't fit the tests to its code, and nobody is awake to catch it. `partly proven` or `not proven` is a blocking finding.
+5. **Fix round** on blocking findings, including a CI failure the ticket caused (step 7): a new `implement` worker through `delegate` (new commits, `fix-brief.md`), then the four gates again on the new head. At most 3 rounds per ticket, CI rounds included; a ticket still blocked after that is left for the morning with its findings.
 6. **Push and open the MR**, only under tonight's push grant; without it, log the branch as ready and take the next ticket. Fast-forward push only. Put the ticket list in the MR description. Tracker to In Review.
 7. **CI** with `watch`, keyed on the full head SHA, until a terminal state.
-8. **Merge** only under tonight's grant and with all three gates passed on that SHA: `glab mr merge <iid> --sha <full sha>` (or the host's equivalent).
+8. **Merge** only under tonight's grant and with all four gates passed on that SHA, the evidence `proven`: `glab mr merge <iid> --sha <full sha>` (or the host's equivalent).
 9. **After the merge**: fast-forward the worktree (`git fetch origin && git merge --ff-only origin/main`), tracker to Done, log the MR, merge commit and tickets. Next ticket.
 
 ## 3. Every tick, besides the ticket
@@ -104,7 +106,7 @@ One ticket at a time per repo, in queue order. A ticket is done when it is merge
 - **Root cause not confirmed, or not ours**: drop the ticket, report it. Evidence beats the ticket: one ticket was built before the smoke showed the backend already did the work (its DELETE calls returned 404); it was reverted and cancelled.
 - **Worker exits without `WORKER_EXIT 0`**: read the log before trusting its commit. If the work isn't there, record what the log shows and leave the ticket for the morning.
 - **Worker started by mistake**: stop it by PID at once, as `delegate` describes, and report it.
-- **CI ends `failed` or `canceled`**: don't merge. Read the failed job's log; a failure the ticket caused gets a fix round, anything else (a flaky job, an infrastructure error) is retried once, then left for the morning with the job link.
+- **CI ends `failed` or `canceled`**: don't merge. Read the failed job's log; a failure the ticket caused gets a fix round (it counts toward the 3), anything else (a flaky job, an infrastructure error) is retried once, then left for the morning with the job link.
 - **A watch broke** (exited with an error, or its heartbeat went stale): re-arm it once from `watches.md`. If it breaks again, log that source as blind and name it in the morning report.
 - **Preflight says wait** before a launch: don't launch. Work what needs no new process (watch reports, handoff), and check again on the next tick.
 - **A blocking finding needs a product call** the decision round didn't cover: don't push; leave the branch and the finding in the handoff for the morning, and take the next ticket.
@@ -117,7 +119,7 @@ One ticket at a time per repo, in queue order. A ticket is done when it is merge
 Each comes from something that went wrong on a real run.
 
 - **Comments** on the tracker or the code host: draft them in the handoff, post none tonight. Posting later is one item at a time, each after an explicit OK for its exact text.
-- **Merging** needs tonight's grant in the charter and all three gates on the head SHA. Without the grant nothing merges: nobody is there to ask.
+- **Merging** needs tonight's grant in the charter and all four gates on the head SHA, the evidence `proven`. Without the grant nothing merges: nobody is there to ask.
 - **Never merge while the pipeline is pending.** Auto-merge can read "no pipeline running" while the pipeline is still queued, and merge before CI. Wait for `success` on the head SHA.
 - **Pushes are fast-forward only**, and commits are new commits: no amend, no rebase of pushed work, no stash, no `git add -A`.
 - **The session doesn't commit.** If a mechanical revert is unavoidable, log it as the exception it is.

@@ -16,7 +16,7 @@ A flow is only as safe as its weakest step. This unit reads one flow file and sa
 
 ## Checks
 
-**Run the check script first** when the flow lives in a repo that has one (`npm run check` in yatsude): it does checks 1, 2 and 6 exactly, for units in that repo. Then read the flow for checks 3, 4 and 5, which the script can't judge, and for check 2's units that come from outside the repo. Without a script, do all six.
+**Run the check script first** when the flow lives in a repo that has one (`npm run check` in yatsude): it covers check 2 and check 6 for units in that repo, and check 1 except that `description` is quoted (it parses the YAML, it doesn't look at the quoting). Then read the flow for that quoting, for checks 3, 4 and 5, which the script can't judge, and for check 2's units that come from outside the repo. Without a script, do all six.
 
 1. **Frontmatter.** Strict YAML with a quoted `description`; `name` matches the folder; `disable-model-invocation: true`, since a flow is something you type; a `summary` of 50 characters or fewer.
 2. **Units.** A `## Units` heading lists the units, one backticked name per line, under `Steps, in order:` and, optionally, `Throughout:`. Each one:

@@ -39,7 +39,7 @@ All of them write into one run folder, `backlog-<scope-slug>-<YYYY-MM-DD>/`, so 
 
    Then check each remaining action with the `charter` skill and drop anything it marks never. Write the verdicts into `prune.md`.
 5. **Stop and ask.** Show the checked proposals and wait for the user to approve by id ("close 2, 5; narrow 7"). Approving nothing is a valid answer.
-6. **Apply** only the approved ids, one visible command per change (below). No bulk transitions, no query-wide updates. Note in `prune.md` what was applied and what was left.
+6. **Apply** only the approved ids, one visible command per change (below). After a transition or a description edit, re-read the ticket: a workflow can refuse a status without the CLI failing, and an edit can drop fields, so `prune.md` must record what the tracker shows, not what was sent. No bulk transitions, no query-wide updates. Note in `prune.md` what was applied and what was left.
 7. **Order.** Run `order-backlog` on what is still open, excluding the tickets just closed. It writes `queue.md`, with its questions for the user at the end.
 8. **Stop and ask** those questions in one round: value, missing deadlines, the inferred dependencies. Then run `order-backlog` again with the answers.
 9. **Report.** Write `report.md` with four parts: what was closed or narrowed, the top ready rows of the queue with the critical path, the open MRs with no ticket from `code.json`, and the open questions. Show its summary.
