@@ -30,9 +30,10 @@ Start from the `delegate` unit's brief template, which carries the goal, scope, 
   - <scoped tests, with `--root "$PWD"` (with vitest, never `--pool=threads`)>
   - <cycle check>
   - <lint on the changed files>
+- Prove the new tests catch the bug, because `evidence` judges raw output and runs no tests itself: before the last commit, run the ticket's new or changed tests against the base's code (a scratch `git worktree add <tmp> <base>` with the head's test files copied in; remove it afterwards) and on the head. Keep both commands, both commits and the raw result lines.
 - A dev server from this worktree runs on :<port>; don't stop it.
 - No push, no MR, no tracker.
-- Last action: commit `<type>(<KEY>): <message>`, a short report (hash, <the ticket-specific points with file:line>, test counts, open questions), then a final line `WORKER_EXIT 0`.
+- Last action: commit `<type>(<KEY>): <message>`, a short report (hash, <the ticket-specific points with file:line>, the red-on-base and green-on-head raw output with their commands and commits, open questions), then a final line `WORKER_EXIT 0`.
 ```
 
 ## Notes
