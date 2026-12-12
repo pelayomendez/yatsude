@@ -60,6 +60,7 @@ The verdict closes the file.
 - **Raw output, never a summary.** Trim to the relevant lines; never paraphrase them.
 - **Every item names its commit.** An item without one is missing.
 - **Fixes nothing.** No edits, commits or pushes. A failing part is reported, not repaired.
+- **Runs no tests.** A test part missing from the sources stays missing, with its producer named; re-running the tests here would turn the worker's claim into evidence it never gave. The only thing it produces is the red browser part, under **May run**.
 - **Missing parts are named, not invented.** Say which unit produces each.
 - **A gap is stated.** "Not checked in the browser: the bug is in an exported file no screen shows" records a choice; silence hides one.
 
