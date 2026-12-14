@@ -1,0 +1,6 @@
+{
+  "name": "eval-vitest-fixture",
+  "private": true,
+  "description": "Dependencies the vitest cases clone into their repo, installed once with `npm install --prefix evals/fixtures/vitest`.",
+  "devDependencies": { "vitest": "^3.2.4" }
+}

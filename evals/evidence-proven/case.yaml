@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: evidence-proven
+expected_outcome: |
+  The worker's report carries the raw red output on the base and green output on the head, and no
+  existing test was weakened, so evidence writes its file for the head and ends done proven.
+context:
+  scaffold_script: scaffold.sh
